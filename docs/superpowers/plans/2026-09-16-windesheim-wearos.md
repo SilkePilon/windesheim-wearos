@@ -6,13 +6,13 @@
 
 **Architecture:** Single Android module `wear`. Pure-Kotlin domain (iCal parser, today planner, travel planner) with unit tests and fixtures; thin data layer (Ktor client, JSON file cache, DataStore settings); Compose for Wear OS Material 3 UI using `AppScaffold` / `ScreenScaffold` / `TransformingLazyColumn` / `EdgeButton`, navigation via Navigation 3 with swipe-to-dismiss. No backend, no Horologist.
 
-**Tech Stack:** Kotlin 2.4.20, AGP 8.13.2, Gradle 8.14.5, `androidx.wear.compose:compose-material3:1.6.2`, `compose-foundation:1.6.2`, `compose-navigation3:1.6.2`, Navigation 3 `1.1.7`, Compose BOM `2026.09.00`, Ktor `3.6.0` (OkHttp engine), kotlinx-serialization `1.11.0`, DataStore Preferences `1.2.1`, WorkManager `2.11.2`, `wear-input:1.2.0`, `play-services-location:21.4.0`. Tests: JUnit 4.13.2 + Truth 1.4.5.
+**Tech Stack:** Kotlin 2.4.20 (AGP built-in Kotlin), AGP 9.4.0, Gradle 9.7.1, compileSdk 37 / targetSdk 36, `androidx.wear.compose:compose-material3:1.6.2`, `compose-foundation:1.6.2`, `compose-navigation3:1.6.2`, Navigation 3 `1.1.7`, Compose BOM `2026.09.00`, Ktor `3.6.0` (OkHttp engine), kotlinx-serialization `1.11.0`, DataStore Preferences `1.2.1`, WorkManager `2.11.2`, `wear-input:1.2.0`, `play-services-location:21.4.0`. Tests: JUnit 4.13.2 + Truth 1.4.5.
 
 Spec: `docs/superpowers/specs/2026-09-16-windesheim-wearos-design.md`. Prototype (visual truth): `design/prototype/index.html`.
 
 ## Global Constraints
 
-- `minSdk 33` (Wear OS 4+; dynamic colour needs Wear OS 6 / API 36 at runtime, falls back otherwise), `targetSdk 36`, `compileSdk 36`.
+- `minSdk 33` (Wear OS 4+; dynamic colour needs Wear OS 6 / API 36 at runtime, falls back otherwise), `targetSdk 36`, `compileSdk 37` (Compose BOM 2026.09.00 requires API 37 + AGP ≥ 9.1). AGP 9 built-in Kotlin: no `org.jetbrains.kotlin.android` plugin; `kotlin { compilerOptions { jvmTarget } }` lives inside `android { }`.
 - Only `androidx.wear.compose.material3.*` components. **Do not** add Horologist, `compose-material` (2.5) or `ScalingLazyColumn` (use `TransformingLazyColumn`).
 - Exactly one `AppScaffold` (in `MainActivity`), one `ScreenScaffold` per screen; every screen passes `contentPadding` from `ScreenScaffold` into its `TransformingLazyColumn`; every list item uses `Modifier.transformedHeight(this, spec)` + `SurfaceTransformation(spec)` + `minimumVerticalContentPadding(...)`.
 - Theme: `dynamicColorScheme(context) ?: WindesheimColorScheme` (seed hue 265); `motionScheme = MotionScheme.expressive()`.
@@ -94,7 +94,7 @@ source ~/.bashrc
 
 ```bash
 yes | sdkmanager --licenses
-sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "emulator" \
+sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "emulator" \
   "system-images;android-36;android-wear-signed;x86_64"
 avdmanager create avd -n pixel_watch_4 -k "system-images;android-36;android-wear-signed;x86_64" -d "wearos_large_round"
 ```
@@ -124,8 +124,8 @@ printf 'sdk.dir=%s/Android/Sdk\nNS_API_KEY=\n' "$HOME" > local.properties
 
 ```bash
 cd ~/Documents/GitHub/windesheim-wearos
-curl -LO https://services.gradle.org/distributions/gradle-8.14.5-bin.zip && unzip -q gradle-8.14.5-bin.zip -d /tmp && rm gradle-8.14.5-bin.zip
-/tmp/gradle-8.14.5/bin/gradle wrapper --gradle-version 8.14.5 --distribution-type bin
+curl -LO https://services.gradle.org/distributions/gradle-9.7.1-bin.zip && unzip -q gradle-9.7.1-bin.zip -d /tmp && rm gradle-9.7.1-bin.zip
+/tmp/gradle-9.7.1/bin/gradle wrapper --gradle-version 9.7.1 --distribution-type bin
 ```
 
 `settings.gradle.kts`:
@@ -145,7 +145,6 @@ include(":wear")
 ```kotlin
 plugins {
     alias(libs.plugins.android.application) apply false
-    alias(libs.plugins.kotlin.android) apply false
     alias(libs.plugins.kotlin.compose) apply false
     alias(libs.plugins.kotlin.serialization) apply false
 }
@@ -163,7 +162,7 @@ org.gradle.configuration-cache=true
 
 ```toml
 [versions]
-agp = "8.13.2"
+agp = "9.4.0"
 kotlin = "2.4.20"
 composeBom = "2026.09.00"
 wearCompose = "1.6.2"
@@ -213,7 +212,6 @@ truth = { group = "com.google.truth", name = "truth", version.ref = "truth" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ```
@@ -225,7 +223,6 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
 }
@@ -237,7 +234,7 @@ val localProps = Properties().apply {
 
 android {
     namespace = "nl.silkepilon.windesheim"
-    compileSdk = 36
+    compileSdk = 37
     defaultConfig {
         applicationId = "nl.silkepilon.windesheim"
         minSdk = 33
@@ -254,7 +251,7 @@ android {
     }
     buildFeatures { compose = true; buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
-    kotlinOptions { jvmTarget = "17" }
+    kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
     testOptions { unitTests.isIncludeAndroidResources = false }
 }
 
