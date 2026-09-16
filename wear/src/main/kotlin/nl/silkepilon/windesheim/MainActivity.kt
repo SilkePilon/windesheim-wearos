@@ -36,9 +36,6 @@ class MainActivity : ComponentActivity() {
                 AppScaffold {
                     val backStack = rememberNavBackStack(Today)
                     val todayVm: TodayViewModel = viewModel { TodayViewModel(graph.lessons, graph.settings.settings) }
-                    val travelVm: TravelViewModel = viewModel {
-                        TravelViewModel(graph.travel, graph.lessons, graph.settings.settings, graph.location, appContext = graph.context)
-                    }
                     NavDisplay(
                         backStack = backStack,
                         sceneStrategies = listOf(rememberSwipeDismissableSceneStrategy()),
@@ -56,8 +53,18 @@ class MainActivity : ComponentActivity() {
                             }
                             entry<LessonDetail> { key -> LessonDetailScreen(graph.lessons, key.uid, onBack = { backStack.removeLastOrNull() }) }
                             entry<Week> { WeekScreen(graph.lessons, onLesson = { backStack.add(LessonDetail(it.uid)) }, onBack = { backStack.removeLastOrNull() }) }
-                            entry<Travel> { TravelScreen(travelVm, onTrain = { backStack.add(TrainDetail(it)) }) }
-                            entry<TrainDetail> { key -> TrainDetailScreen(travelVm, key.index, onBack = { backStack.removeLastOrNull() }) }
+                            entry<Travel> {
+                                val vm: TravelViewModel = viewModel(viewModelStoreOwner = this@MainActivity) {
+                                    TravelViewModel(graph.travel, graph.lessons, graph.settings.settings, graph.location, appContext = graph.context)
+                                }
+                                TravelScreen(vm, onTrain = { backStack.add(TrainDetail(it)) })
+                            }
+                            entry<TrainDetail> { key ->
+                                val vm: TravelViewModel = viewModel(viewModelStoreOwner = this@MainActivity) {
+                                    TravelViewModel(graph.travel, graph.lessons, graph.settings.settings, graph.location, appContext = graph.context)
+                                }
+                                TrainDetailScreen(vm, key.index, onBack = { backStack.removeLastOrNull() })
+                            }
                             entry<SettingsRoute> { SettingsScreen(graph.settings, onLink = { }, onBack = { backStack.removeLastOrNull() }) }
                         },
                     )

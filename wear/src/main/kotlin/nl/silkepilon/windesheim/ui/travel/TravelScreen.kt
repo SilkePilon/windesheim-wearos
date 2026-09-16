@@ -73,7 +73,11 @@ fun TravelScreen(vm: TravelViewModel, onTrain: (Int) -> Unit) {
                         }
                     }
                     item {
-                        TextButton(onClick = { vm.refresh() }, modifier = Modifier.fillMaxWidth().transformedHeight(this, spec)) {
+                        TextButton(
+                            onClick = { vm.refresh() },
+                            modifier = Modifier.fillMaxWidth().transformedHeight(this, spec)
+                                .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding),
+                        ) {
                             Text("Bijgewerkt ${ui.updatedAt?.toHm() ?: "—"} · automatisch elke minuut", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }

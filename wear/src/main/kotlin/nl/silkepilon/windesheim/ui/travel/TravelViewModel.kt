@@ -6,10 +6,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.Priority
+import com.google.android.gms.tasks.CancellationTokenSource
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
 import nl.silkepilon.windesheim.data.ical.LessonRepository
 import nl.silkepilon.windesheim.data.ns.TravelRepository
 import nl.silkepilon.windesheim.data.settings.Settings
@@ -80,13 +82,17 @@ class TravelViewModel(
         val client = location ?: return null
         val s = settings.value
         val (lat, lon) = STATION_COORDS[s.homeStation] ?: return null
-        return runCatching {
-            suspendCancellableCoroutine<Int?> { cont ->
-                client.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
-                    .addOnSuccessListener { loc -> cont.resume(loc?.let { WalkTime.minutes(WalkTime.haversineMeters(it.latitude, it.longitude, lat, lon)) }) }
-                    .addOnFailureListener { cont.resume(null) }
-            }
-        }.getOrNull()
+        return withTimeoutOrNull(8_000) {
+            runCatching {
+                suspendCancellableCoroutine<Int?> { cont ->
+                    val cts = CancellationTokenSource()
+                    client.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, cts.token)
+                        .addOnSuccessListener { loc -> cont.resume(loc?.let { WalkTime.minutes(WalkTime.haversineMeters(it.latitude, it.longitude, lat, lon)) }) }
+                        .addOnFailureListener { cont.resume(null) }
+                    cont.invokeOnCancellation { cts.cancel() }
+                }
+            }.getOrNull()
+        }
     }
 
     companion object {
