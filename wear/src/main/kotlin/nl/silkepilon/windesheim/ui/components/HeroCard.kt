@@ -38,25 +38,26 @@ fun HeroCard(
                     )
                     onDrawBehind { drawRect(brush) }
                 }
-                .padding(horizontal = 18.dp, vertical = 16.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(label, style = MaterialTheme.typography.labelMedium, color = c.onPrimaryContainer.copy(alpha = .8f))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.Bottom) {
-                    Text(value, style = MaterialTheme.typography.numeralExtraLarge, fontWeight = FontWeight.Bold)
+                    Text(value, style = MaterialTheme.typography.numeralLarge, fontWeight = FontWeight.Bold)
                     Text(unit, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp))
                 }
-                Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(
-                        progress = { progress ?: 0f }, strokeWidth = 7.dp, modifier = Modifier.fillMaxSize(),
+                        progress = { progress ?: 0f }, strokeWidth = 6.dp, modifier = Modifier.fillMaxSize(),
                         colors = ProgressIndicatorDefaults.colors(indicatorColor = c.primary, trackColor = c.onPrimaryContainer.copy(alpha = .18f)),
                     )
-                    Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp))
+                    Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
                 }
             }
             Text(footer, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center,
-                 color = c.onPrimaryContainer.copy(alpha = .8f), maxLines = 1)
+                 color = c.onPrimaryContainer.copy(alpha = .8f), maxLines = 2,
+                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
     }
 }

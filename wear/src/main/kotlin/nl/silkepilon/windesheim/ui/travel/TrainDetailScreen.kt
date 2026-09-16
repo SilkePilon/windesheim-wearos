@@ -28,7 +28,7 @@ fun TrainDetailScreen(vm: TravelViewModel, index: Int, onBack: () -> Unit) {
     ScreenScaffold(
         scrollState = state,
         edgeButton = {
-            EdgeButton(onClick = onBack, buttonSize = EdgeButtonSize.Medium, colors = ButtonDefaults.filledTonalButtonColors()) {
+            EdgeButton(onClick = onBack, buttonSize = EdgeButtonSize.Small, colors = ButtonDefaults.filledTonalButtonColors()) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, null, Modifier.size(ButtonDefaults.IconSize))
                 Spacer(Modifier.width(6.dp))
                 Text("Terug")

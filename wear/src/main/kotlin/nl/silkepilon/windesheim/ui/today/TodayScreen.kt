@@ -143,22 +143,24 @@ fun TodayScreen(vm: TodayViewModel, onLesson: (Lesson) -> Unit, onTravel: () -> 
                 }
             }
             item {
-                Button(
+                CompactButton(
                     onClick = onWeek,
-                    modifier = Modifier.fillMaxWidth().transformedHeight(this, spec).minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding),
+                    modifier = Modifier.fillMaxWidth().transformedHeight(this, spec)
+                        .minimumVerticalContentPadding(CompactButtonDefaults.minimumVerticalListContentPadding),
                     transformation = SurfaceTransformation(spec),
                     colors = ButtonDefaults.filledTonalButtonColors(),
-                    icon = { Icon(Icons.Filled.CalendarViewWeek, null) },
-                ) { Text("Deze week") }
+                    icon = { Icon(Icons.Filled.CalendarViewWeek, null, Modifier.size(ButtonDefaults.SmallIconSize)) },
+                ) { Text("Deze week", maxLines = 1) }
             }
             item {
-                Button(
+                CompactButton(
                     onClick = onSettings,
-                    modifier = Modifier.fillMaxWidth().transformedHeight(this, spec).minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding),
+                    modifier = Modifier.fillMaxWidth().transformedHeight(this, spec)
+                        .minimumVerticalContentPadding(CompactButtonDefaults.minimumVerticalListContentPadding),
                     transformation = SurfaceTransformation(spec),
                     colors = ButtonDefaults.filledTonalButtonColors(),
-                    icon = { Icon(Icons.Filled.Settings, null) },
-                ) { Text("Instellingen") }
+                    icon = { Icon(Icons.Filled.Settings, null, Modifier.size(ButtonDefaults.SmallIconSize)) },
+                ) { Text("Instellingen", maxLines = 1) }
             }
             if (!ui.needsKey) item {
                 TextButton(

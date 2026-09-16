@@ -32,7 +32,7 @@ fun SettingsScreen(settings: SettingsStore, onLink: () -> Unit, onBack: () -> Un
     ScreenScaffold(
         scrollState = state,
         edgeButton = {
-            EdgeButton(onClick = onBack, buttonSize = EdgeButtonSize.Medium, colors = ButtonDefaults.filledTonalButtonColors()) {
+            EdgeButton(onClick = onBack, buttonSize = EdgeButtonSize.Small, colors = ButtonDefaults.filledTonalButtonColors()) {
                 Icon(Icons.Filled.ArrowBack, null, Modifier.size(ButtonDefaults.IconSize)); Spacer(Modifier.width(6.dp)); Text("Terug")
             }
         },
@@ -56,8 +56,15 @@ fun SettingsScreen(settings: SettingsStore, onLink: () -> Unit, onBack: () -> Un
                 Stepper(
                     value = s.campusWalkMinutes, onValueChange = { v -> update { it.copy(campusWalkMinutes = v) } }, valueProgression = 3..25,
                     decreaseIcon = { Icon(Icons.Filled.Remove, null) }, increaseIcon = { Icon(Icons.Filled.Add, null) },
-                    modifier = Modifier.fillMaxWidth().height(120.dp).transformedHeight(this, spec),
-                ) { Text("Loop campus → Zwolle: ${s.campusWalkMinutes} min") }
+                    modifier = Modifier.fillMaxWidth().height(96.dp).transformedHeight(this, spec),
+                ) {
+                    Text(
+                        "Looptijd ${s.campusWalkMinutes} min",
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
+                }
             }
             item {
                 SwitchButton(

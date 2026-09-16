@@ -28,30 +28,33 @@ fun LessonCard(
         CardDefaults.cardColors(containerColor = c.primaryContainer, contentColor = c.onPrimaryContainer)
     else CardDefaults.cardColors()
     Card(onClick = onClick, colors = colors, transformation = transformation,
+         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
          modifier = modifier.fillMaxWidth().alpha(if (state == LessonCardState.Past) 0.55f else 1f)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(horizontalAlignment = Alignment.End, modifier = Modifier.widthIn(min = 44.dp)) {
+            Column(horizontalAlignment = Alignment.End, modifier = Modifier.widthIn(min = 40.dp)) {
                 Text(
-                    lesson.start.toHm(), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
-                    maxLines = 1, softWrap = false,
+                    lesson.start.toHm(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
+                    maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     lesson.end.toHm(), style = MaterialTheme.typography.labelSmall,
                     color = LocalContentColor.current.copy(alpha = .7f), maxLines = 1, softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    lesson.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    lesson.name, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold,
+                    maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    "${lesson.room} · ${lesson.teacher}", style = MaterialTheme.typography.labelMedium,
-                    color = LocalContentColor.current.copy(alpha = .75f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    "${lesson.room} · ${lesson.teacher}", style = MaterialTheme.typography.labelSmall,
+                    color = LocalContentColor.current.copy(alpha = .75f), maxLines = 1, softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 if (state == LessonCardState.Current && progress != null) {
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(4.dp))
                     LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
                 }
             }

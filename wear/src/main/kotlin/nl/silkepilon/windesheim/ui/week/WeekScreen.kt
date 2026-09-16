@@ -45,7 +45,7 @@ fun WeekScreen(repo: LessonRepository, onLesson: (Lesson) -> Unit, onBack: () ->
     ScreenScaffold(
         scrollState = state,
         edgeButton = {
-            EdgeButton(onClick = onBack, buttonSize = EdgeButtonSize.Medium, colors = ButtonDefaults.filledTonalButtonColors()) {
+            EdgeButton(onClick = onBack, buttonSize = EdgeButtonSize.Small, colors = ButtonDefaults.filledTonalButtonColors()) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, null, Modifier.size(ButtonDefaults.IconSize))
                 Spacer(Modifier.width(6.dp))
                 Text("Terug")
@@ -76,10 +76,12 @@ fun WeekScreen(repo: LessonRepository, onLesson: (Lesson) -> Unit, onBack: () ->
             }
             week.forEach { day ->
                 item(key = "sep-${day.date}") {
+                    // Keep this short: TransformingLazyColumn narrows items near the screen
+                    // edges, so a long meta label gets clipped on the way in and out.
                     val meta = when {
-                        day.date == today -> "${day.date.dayOfMonth} · vandaag"
-                        day.lessons.isEmpty() -> "${day.date.dayOfMonth} · vrij"
-                        else -> "${day.date.dayOfMonth} · ${day.lessons.size} ${if (day.lessons.size == 1) "les" else "lessen"}"
+                        day.date == today -> "vandaag"
+                        day.lessons.isEmpty() -> "vrij"
+                        else -> "${day.lessons.size} ${if (day.lessons.size == 1) "les" else "lessen"}"
                     }
                     DaySeparator(
                         day.date.dayOfWeek.getDisplayName(TextStyle.FULL, nl).replaceFirstChar { it.titlecase() },
@@ -99,14 +101,15 @@ fun WeekScreen(repo: LessonRepository, onLesson: (Lesson) -> Unit, onBack: () ->
                 } else {
                     item(key = "travel-${day.date}") {
                         Row(
-                            Modifier.fillMaxWidth().transformedHeight(this, spec).padding(horizontal = 14.dp, vertical = 4.dp),
+                            Modifier.fillMaxWidth().transformedHeight(this, spec).padding(horizontal = 14.dp, vertical = 2.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(Icons.Filled.Train, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                "Eerste les ${day.first!!.start.toHm()} · laatste ${day.last!!.end.toHm()}",
-                                style = MaterialTheme.typography.labelMedium,
+                                "${day.first!!.start.toHm()} – ${day.last!!.end.toHm()}",
+                                style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                 color = MaterialTheme.colorScheme.tertiary,
                             )
                         }

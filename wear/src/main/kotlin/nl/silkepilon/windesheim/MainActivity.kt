@@ -10,10 +10,12 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.collectAsState
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.navigation3.rememberSwipeDismissableSceneStrategy
-import nl.silkepilon.windesheim.data.settings.Settings
 import nl.silkepilon.windesheim.ui.lesson.LessonDetailScreen
 import nl.silkepilon.windesheim.ui.nav.LessonDetail
 import nl.silkepilon.windesheim.ui.nav.Link
@@ -45,8 +47,12 @@ class MainActivity : ComponentActivity() {
             }
         }
         setContent {
-            val s by graph.settings.settings.collectAsState(initial = Settings())
-            WindesheimTheme(dynamic = s.dynamicColor) {
+            // Only the one field the theme needs: collecting the whole Settings object here
+            // recomposes the entire app on any unrelated settings write.
+            val dynamicColor by remember(graph) {
+                graph.settings.settings.map { it.dynamicColor }.distinctUntilChanged()
+            }.collectAsState(initial = true)
+            WindesheimTheme(dynamic = dynamicColor) {
                 AppScaffold {
                     val backStack = rememberNavBackStack(Today)
                     // Never let the root entry be popped: NavDisplay throws on an empty back stack.
