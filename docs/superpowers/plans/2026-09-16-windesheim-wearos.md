@@ -70,7 +70,9 @@ This machine has no `java`, `adb` or Android SDK. Everything below is CLI-only.
 - [ ] **Step 1: Install JDK 17 and unzip**
 
 ```bash
-sudo dnf install -y java-17-openjdk-devel unzip
+# No sudo on this machine: JDK installed as tarball instead
+mkdir -p ~/.jdks && curl -sL "https://api.adoptium.net/v3/binary/latest/17/ga/linux/x64/jdk/hotspot/normal/eclipse" | tar xz -C ~/.jdks
+export JAVA_HOME=$(ls -d ~/.jdks/jdk-17*); export PATH=$JAVA_HOME/bin:$PATH
 java -version   # expect: openjdk version "17..."
 ```
 
@@ -93,8 +95,8 @@ source ~/.bashrc
 ```bash
 yes | sdkmanager --licenses
 sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "emulator" \
-  "system-images;android-36;android-wear;x86_64"
-avdmanager create avd -n pixel_watch_4 -k "system-images;android-36;android-wear;x86_64" -d "wearos_large_round"
+  "system-images;android-36;android-wear-signed;x86_64"
+avdmanager create avd -n pixel_watch_4 -k "system-images;android-36;android-wear-signed;x86_64" -d "wearos_large_round"
 ```
 
 Expected: `avdmanager list avd` shows `pixel_watch_4`.
