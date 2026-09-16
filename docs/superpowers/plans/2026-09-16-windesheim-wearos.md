@@ -1628,9 +1628,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
-import androidx.navigation3.runtime.rememberSavedStateNavEntryDecorator
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import androidx.navigation3.ui.rememberSceneSetupNavEntryDecorator
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.navigation3.rememberSwipeDismissableSceneStrategy
 import nl.silkepilon.windesheim.ui.lesson.LessonDetailScreen
@@ -1657,7 +1656,7 @@ class MainActivity : ComponentActivity() {
                     NavDisplay(
                         backStack = backStack,
                         sceneStrategies = listOf(rememberSwipeDismissableSceneStrategy()),
-                        entryDecorators = listOf(rememberSceneSetupNavEntryDecorator(), rememberSavedStateNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
+                        entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
                         entryProvider = entryProvider {
                             entry<Today> {
                                 TodayScreen(todayVm,
