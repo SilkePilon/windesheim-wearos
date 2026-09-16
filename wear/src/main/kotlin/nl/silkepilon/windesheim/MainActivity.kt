@@ -9,15 +9,20 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.navigation3.rememberSwipeDismissableSceneStrategy
+import nl.silkepilon.windesheim.data.settings.Settings
 import nl.silkepilon.windesheim.ui.lesson.LessonDetailScreen
 import nl.silkepilon.windesheim.ui.nav.LessonDetail
+import nl.silkepilon.windesheim.ui.nav.Link
 import nl.silkepilon.windesheim.ui.nav.SettingsRoute
 import nl.silkepilon.windesheim.ui.nav.Today
 import nl.silkepilon.windesheim.ui.nav.TrainDetail
 import nl.silkepilon.windesheim.ui.nav.Travel
 import nl.silkepilon.windesheim.ui.nav.Week
+import nl.silkepilon.windesheim.ui.settings.LinkScreen
 import nl.silkepilon.windesheim.ui.settings.SettingsScreen
 import nl.silkepilon.windesheim.ui.theme.WindesheimTheme
 import nl.silkepilon.windesheim.ui.today.TodayScreen
@@ -32,7 +37,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val graph = (application as App).graph
         setContent {
-            WindesheimTheme {
+            val s by graph.settings.settings.collectAsState(initial = Settings())
+            WindesheimTheme(dynamic = s.dynamicColor) {
                 AppScaffold {
                     val backStack = rememberNavBackStack(Today)
                     val todayVm: TodayViewModel = viewModel { TodayViewModel(graph.lessons, graph.settings.settings) }
@@ -65,7 +71,8 @@ class MainActivity : ComponentActivity() {
                                 }
                                 TrainDetailScreen(vm, key.index, onBack = { backStack.removeLastOrNull() })
                             }
-                            entry<SettingsRoute> { SettingsScreen(graph.settings, onLink = { }, onBack = { backStack.removeLastOrNull() }) }
+                            entry<SettingsRoute> { SettingsScreen(graph.settings, onLink = { backStack.add(Link) }, onBack = { backStack.removeLastOrNull() }) }
+                            entry<Link> { LinkScreen(graph.settings, graph.lessons, onDone = { backStack.removeAll { it != Today } }) }
                         },
                     )
                 }
