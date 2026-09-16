@@ -49,9 +49,12 @@ class MainActivity : ComponentActivity() {
             WindesheimTheme(dynamic = s.dynamicColor) {
                 AppScaffold {
                     val backStack = rememberNavBackStack(Today)
+                    // Never let the root entry be popped: NavDisplay throws on an empty back stack.
+                    val back: () -> Unit = { if (backStack.size > 1) backStack.removeLastOrNull() else finish() }
                     val todayVm: TodayViewModel = viewModel { TodayViewModel(graph.lessons, graph.settings.settings) }
                     NavDisplay(
                         backStack = backStack,
+                        onBack = back,
                         sceneStrategies = listOf(rememberSwipeDismissableSceneStrategy()),
                         entryDecorators = listOf(
                             rememberSaveableStateHolderNavEntryDecorator(),
@@ -65,8 +68,8 @@ class MainActivity : ComponentActivity() {
                                     onWeek = { backStack.add(Week) },
                                     onSettings = { backStack.add(SettingsRoute) })
                             }
-                            entry<LessonDetail> { key -> LessonDetailScreen(graph.lessons, key.uid, onBack = { backStack.removeLastOrNull() }) }
-                            entry<Week> { WeekScreen(graph.lessons, onLesson = { backStack.add(LessonDetail(it.uid)) }, onBack = { backStack.removeLastOrNull() }) }
+                            entry<LessonDetail> { key -> LessonDetailScreen(graph.lessons, key.uid, onBack = back) }
+                            entry<Week> { WeekScreen(graph.lessons, onLesson = { backStack.add(LessonDetail(it.uid)) }, onBack = back) }
                             entry<Travel> {
                                 val vm: TravelViewModel = viewModel(viewModelStoreOwner = this@MainActivity) {
                                     TravelViewModel(graph.travel, graph.lessons, graph.settings.settings, graph.location, appContext = graph.context)
@@ -77,10 +80,10 @@ class MainActivity : ComponentActivity() {
                                 val vm: TravelViewModel = viewModel(viewModelStoreOwner = this@MainActivity) {
                                     TravelViewModel(graph.travel, graph.lessons, graph.settings.settings, graph.location, appContext = graph.context)
                                 }
-                                TrainDetailScreen(vm, key.index, onBack = { backStack.removeLastOrNull() })
+                                TrainDetailScreen(vm, key.index, onBack = back)
                             }
-                            entry<SettingsRoute> { SettingsScreen(graph.settings, onLink = { backStack.add(Link) }, onBack = { backStack.removeLastOrNull() }) }
-                            entry<Link> { LinkScreen(graph.settings, graph.lessons, onDone = { backStack.removeAll { it != Today } }) }
+                            entry<SettingsRoute> { SettingsScreen(graph.settings, onLink = { backStack.add(Link) }, onBack = back) }
+                            entry<Link> { LinkScreen(graph.settings, graph.lessons, onDone = { if (backStack.size > 1) backStack.removeAll { it != Today } }) }
                         },
                     )
                 }
