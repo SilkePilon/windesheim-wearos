@@ -36,6 +36,14 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val graph = (application as App).graph
+        // Debug-only developer hook: `adb shell am start -n nl.silkepilon.windesheim/.MainActivity --es ical_key <GUID>`
+        if (BuildConfig.DEBUG) {
+            intent?.getStringExtra("ical_key")?.let { raw ->
+                nl.silkepilon.windesheim.ui.settings.KeyValidation.extractKey(raw)?.let { key ->
+                    kotlinx.coroutines.runBlocking { graph.settings.update { it.copy(icalKey = key) } }
+                }
+            }
+        }
         setContent {
             val s by graph.settings.settings.collectAsState(initial = Settings())
             WindesheimTheme(dynamic = s.dynamicColor) {
