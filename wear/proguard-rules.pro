@@ -1,0 +1,3 @@
+-keepclassmembers class **$$serializer { *; }
+-keep,includedescriptorclasses class nl.silkepilon.windesheim.**$$serializer { *; }
+-keepclassmembers class nl.silkepilon.windesheim.** { *** Companion; }
