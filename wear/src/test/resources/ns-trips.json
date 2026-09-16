@@ -1,0 +1,37 @@
+{
+  "trips": [
+    {
+      "plannedDurationInMinutes": 57, "transfers": 0, "status": "NORMAL",
+      "legs": [
+        {
+          "cancelled": false, "direction": "Amsterdam Centraal",
+          "product": { "categoryCode": "IC", "displayName": "NS Intercity", "number": "1642" },
+          "origin":      { "name": "Zwolle",             "plannedDateTime": "2026-09-23T16:41:00+0200", "actualDateTime": "2026-09-23T16:43:00+0200", "plannedTrack": "5", "actualTrack": "5" },
+          "destination": { "name": "Amersfoort Centraal", "plannedDateTime": "2026-09-23T17:38:00+0200", "actualDateTime": "2026-09-23T17:40:00+0200", "plannedTrack": "3" }
+        }
+      ]
+    },
+    {
+      "plannedDurationInMinutes": 71, "transfers": 1, "status": "NORMAL",
+      "legs": [
+        {
+          "cancelled": false, "direction": "Utrecht Centraal",
+          "product": { "categoryCode": "SPR", "displayName": "NS Sprinter", "number": "5646" },
+          "origin":      { "name": "Zwolle",  "plannedDateTime": "2026-09-23T16:56:00+0200", "actualDateTime": "2026-09-23T16:56:00+0200", "plannedTrack": "6" },
+          "destination": { "name": "Amersfoort Centraal", "plannedDateTime": "2026-09-23T18:07:00+0200", "actualDateTime": "2026-09-23T18:07:00+0200" }
+        }
+      ]
+    },
+    {
+      "plannedDurationInMinutes": 57, "transfers": 0, "status": "CANCELLED",
+      "legs": [
+        {
+          "cancelled": true, "direction": "Amsterdam Centraal",
+          "product": { "categoryCode": "IC", "displayName": "NS Intercity", "number": "1644" },
+          "origin":      { "name": "Zwolle", "plannedDateTime": "2026-09-23T17:11:00+0200", "plannedTrack": "5" },
+          "destination": { "name": "Amersfoort Centraal", "plannedDateTime": "2026-09-23T18:08:00+0200" }
+        }
+      ]
+    }
+  ]
+}
