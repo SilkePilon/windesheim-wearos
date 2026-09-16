@@ -3,26 +3,21 @@ package nl.silkepilon.windesheim
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.wear.compose.material3.AppScaffold
-import androidx.wear.compose.material3.ScreenScaffold
-import androidx.wear.compose.material3.Text
 import nl.silkepilon.windesheim.ui.theme.WindesheimTheme
+import nl.silkepilon.windesheim.ui.today.TodayScreen
+import nl.silkepilon.windesheim.ui.today.TodayViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val graph = (application as App).graph
         setContent {
             WindesheimTheme {
                 AppScaffold {
-                    ScreenScaffold {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text("Windesheim")
-                        }
-                    }
+                    val vm: TodayViewModel = viewModel { TodayViewModel(graph.lessons, graph.settings.settings) }
+                    TodayScreen(vm, onLesson = {}, onTravel = {}, onWeek = {}, onSettings = {})
                 }
             }
         }
