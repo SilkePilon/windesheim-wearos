@@ -15,11 +15,16 @@ import nl.silkepilon.windesheim.ui.lesson.LessonDetailScreen
 import nl.silkepilon.windesheim.ui.nav.LessonDetail
 import nl.silkepilon.windesheim.ui.nav.SettingsRoute
 import nl.silkepilon.windesheim.ui.nav.Today
+import nl.silkepilon.windesheim.ui.nav.TrainDetail
+import nl.silkepilon.windesheim.ui.nav.Travel
 import nl.silkepilon.windesheim.ui.nav.Week
 import nl.silkepilon.windesheim.ui.settings.SettingsScreen
 import nl.silkepilon.windesheim.ui.theme.WindesheimTheme
 import nl.silkepilon.windesheim.ui.today.TodayScreen
 import nl.silkepilon.windesheim.ui.today.TodayViewModel
+import nl.silkepilon.windesheim.ui.travel.TrainDetailScreen
+import nl.silkepilon.windesheim.ui.travel.TravelScreen
+import nl.silkepilon.windesheim.ui.travel.TravelViewModel
 import nl.silkepilon.windesheim.ui.week.WeekScreen
 
 class MainActivity : ComponentActivity() {
@@ -31,6 +36,9 @@ class MainActivity : ComponentActivity() {
                 AppScaffold {
                     val backStack = rememberNavBackStack(Today)
                     val todayVm: TodayViewModel = viewModel { TodayViewModel(graph.lessons, graph.settings.settings) }
+                    val travelVm: TravelViewModel = viewModel {
+                        TravelViewModel(graph.travel, graph.lessons, graph.settings.settings, graph.location, appContext = graph.context)
+                    }
                     NavDisplay(
                         backStack = backStack,
                         sceneStrategies = listOf(rememberSwipeDismissableSceneStrategy()),
@@ -42,12 +50,14 @@ class MainActivity : ComponentActivity() {
                             entry<Today> {
                                 TodayScreen(todayVm,
                                     onLesson = { backStack.add(LessonDetail(it.uid)) },
-                                    onTravel = { },
+                                    onTravel = { backStack.add(Travel) },
                                     onWeek = { backStack.add(Week) },
                                     onSettings = { backStack.add(SettingsRoute) })
                             }
                             entry<LessonDetail> { key -> LessonDetailScreen(graph.lessons, key.uid, onBack = { backStack.removeLastOrNull() }) }
                             entry<Week> { WeekScreen(graph.lessons, onLesson = { backStack.add(LessonDetail(it.uid)) }, onBack = { backStack.removeLastOrNull() }) }
+                            entry<Travel> { TravelScreen(travelVm, onTrain = { backStack.add(TrainDetail(it)) }) }
+                            entry<TrainDetail> { key -> TrainDetailScreen(travelVm, key.index, onBack = { backStack.removeLastOrNull() }) }
                             entry<SettingsRoute> { SettingsScreen(graph.settings, onLink = { }, onBack = { backStack.removeLastOrNull() }) }
                         },
                     )

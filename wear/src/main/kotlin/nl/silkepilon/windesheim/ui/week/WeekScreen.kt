@@ -3,6 +3,7 @@ package nl.silkepilon.windesheim.ui.week
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Train
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -85,14 +86,31 @@ fun WeekScreen(repo: LessonRepository, onLesson: (Lesson) -> Unit, onBack: () ->
                         meta, day.date == today, Modifier.transformedHeight(this, spec),
                     )
                 }
-                if (day.lessons.isEmpty()) item(key = "free-${day.date}") {
-                    Text(
-                        day.freeDayLabel ?: "Geen lessen",
-                        Modifier.fillMaxWidth().transformedHeight(this, spec).padding(bottom = 6.dp),
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                if (day.lessons.isEmpty()) {
+                    item(key = "free-${day.date}") {
+                        Text(
+                            day.freeDayLabel ?: "Geen lessen",
+                            Modifier.fillMaxWidth().transformedHeight(this, spec).padding(bottom = 6.dp),
+                            textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                } else {
+                    item(key = "travel-${day.date}") {
+                        Row(
+                            Modifier.fillMaxWidth().transformedHeight(this, spec).padding(horizontal = 14.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(Icons.Filled.Train, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                "Eerste les ${day.first!!.start.toHm()} · laatste ${day.last!!.end.toHm()}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.tertiary,
+                            )
+                        }
+                    }
                 }
                 items(day.lessons.size, key = { day.lessons[it].uid }) { i ->
                     val l = day.lessons[i]
