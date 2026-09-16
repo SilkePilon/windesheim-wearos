@@ -4,7 +4,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
@@ -12,22 +14,31 @@ import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.*
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
+import kotlinx.coroutines.delay
 import nl.silkepilon.windesheim.data.ical.LessonRepository
 import nl.silkepilon.windesheim.domain.model.Lesson
 import nl.silkepilon.windesheim.domain.today.TodayPlanner
 import nl.silkepilon.windesheim.ui.components.*
+import java.time.Instant
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
+import java.time.temporal.WeekFields
 import java.util.Locale
 
 @Composable
 fun WeekScreen(repo: LessonRepository, onLesson: (Lesson) -> Unit, onBack: () -> Unit) {
     val lessons by repo.lessons.collectAsState()
-    val now = remember { System.currentTimeMillis() }
-    val week = remember(lessons) { TodayPlanner.week(lessons, now) }
-    val today = remember { LocalDate.now(TodayPlanner.defaultZone) }
-    val nl = Locale("nl")
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(30_000)
+            now = System.currentTimeMillis()
+        }
+    }
+    val today = remember(now) { Instant.ofEpochMilli(now).atZone(TodayPlanner.defaultZone).toLocalDate() }
+    val week = remember(lessons, today) { TodayPlanner.week(lessons, now) }
+    val nl = Locale.forLanguageTag("nl")
     val state = rememberTransformingLazyColumnState()
     val spec = rememberTransformationSpec()
     ScreenScaffold(
@@ -44,10 +55,23 @@ fun WeekScreen(repo: LessonRepository, onLesson: (Lesson) -> Unit, onBack: () ->
             item {
                 val mon = week.first().date
                 val fri = week.last().date
-                ScreenTitle(
-                    "Week ${mon.format(DateTimeFormatter.ofPattern("w", nl))} · ${mon.dayOfMonth}–${fri.dayOfMonth} ${fri.format(DateTimeFormatter.ofPattern("MMM", nl))}",
-                    Modifier.transformedHeight(this, spec).minimumVerticalContentPadding(ListHeaderDefaults.minimumTopListContentPadding),
-                )
+                val weekNumber = mon.get(WeekFields.ISO.weekOfWeekBasedYear())
+                val mon2 = fri.format(DateTimeFormatter.ofPattern("MMM", nl))
+                Row(
+                    Modifier.fillMaxWidth()
+                        .transformedHeight(this, spec)
+                        .minimumVerticalContentPadding(ListHeaderDefaults.minimumTopListContentPadding)
+                        .padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("Week $weekNumber", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        "${mon.dayOfMonth} – ${fri.dayOfMonth} $mon2",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             week.forEach { day ->
                 item(key = "sep-${day.date}") {
