@@ -1,15 +1,14 @@
 package nl.silkepilon.windesheim.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -23,10 +22,6 @@ fun HeroCard(
 ) {
     val c = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(34.dp)
-    val blob = Brush.radialGradient(
-        listOf(c.primary.copy(alpha = 0.35f), c.primaryContainer.copy(alpha = 0f)),
-        center = Offset(40f, 260f), radius = 320f,
-    )
     Card(
         onClick = onClick ?: {}, enabled = onClick != null, shape = shape,
         colors = CardDefaults.cardColors(containerColor = c.primaryContainer, contentColor = c.onPrimaryContainer),
@@ -34,7 +29,16 @@ fun HeroCard(
         contentPadding = PaddingValues(0.dp),
     ) {
         Column(
-            Modifier.fillMaxWidth().clip(shape).background(blob).padding(horizontal = 18.dp, vertical = 16.dp),
+            Modifier.fillMaxWidth()
+                .drawWithCache {
+                    val brush = Brush.radialGradient(
+                        listOf(c.primary.copy(alpha = 0.35f), c.primaryContainer.copy(alpha = 0f)),
+                        center = Offset(size.width * 0.15f, size.height * 1.1f),
+                        radius = size.width * 0.85f,
+                    )
+                    onDrawBehind { drawRect(brush) }
+                }
+                .padding(horizontal = 18.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(label, style = MaterialTheme.typography.labelMedium, color = c.onPrimaryContainer.copy(alpha = .8f))

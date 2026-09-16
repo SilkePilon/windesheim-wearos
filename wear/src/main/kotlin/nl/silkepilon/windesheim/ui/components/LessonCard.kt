@@ -1,9 +1,11 @@
 package nl.silkepilon.windesheim.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,8 +45,12 @@ fun LessonCard(
             }
             when (state) {
                 LessonCardState.Past -> Icon(Icons.Filled.Check, null, tint = c.primaryDim)
-                LessonCardState.Current -> Text("nu", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                LessonCardState.Upcoming -> Icon(Icons.Filled.KeyboardArrowRight, null)
+                LessonCardState.Current -> Box(
+                    Modifier.background(c.primary, CircleShape).padding(horizontal = 8.dp, vertical = 3.dp),
+                ) {
+                    Text("nu", color = c.onPrimary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                }
+                LessonCardState.Upcoming -> Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
             }
         }
     }
