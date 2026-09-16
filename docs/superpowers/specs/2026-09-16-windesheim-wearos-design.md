@@ -53,11 +53,11 @@ Melding (optioneel, aan/uit in Instellingen): 10 min voor het moment dat je moet
 
 ## 3. Schermen (zie prototype)
 
-1. **Vandaag (home)** – gebogen TimeText, datum, hero-ring met countdown naar volgende les (of "les bezig" met voortgang), lijst lessen (verleden gedimd, huidige in primaryContainer, laatste les gemarkeerd), reiskaart "Naar huis", chips Week / Instellingen, EdgeButton "Reis plannen".
+1. **Vandaag (home)** – eerste item is een **schermvullende hero**: gebogen TimeText, datum, grote ring (236 dp) met countdown naar volgende les (of "les bezig" met voortgang), lokaal + lesnaam eronder, springende chevron onderin als scroll-hint. Daarna in dezelfde `TransformingLazyColumn`: lijst lessen (verleden gedimd, huidige in primaryContainer, laatste les gemarkeerd), reiskaart "Naar huis", chips Week / Instellingen. EdgeButton "Reis plannen" verschijnt pas zodra de hero uit beeld is.
 2. **Les detail** – lokaal groot (displayLarge), tijd, naam, docent, klas, onderwijseenheid, gebouw/verdieping (afgeleid uit lokaalcode: `T4.03` → gebouw T, 4e verdieping).
 3. **Reis** – countdown, loop-leg, trein-leg (IC/SPR badge, vertraging in error-kleur, spoor), bus-alternatief, latere opties, EdgeButton Vernieuwen.
 4. **Trein detail** – actuele vertrektijd, vertraging, spoor groot (numeralExtraLarge), richting, aankomst thuis, advies "nu vertrekken?".
-5. **Week** – HorizontalPager ma–vr, per dag compacte lijst + reisregel.
+5. **Week** – verticale `TransformingLazyColumn` ma–vr. Per dag een `ListSubHeader`-achtige separator (dot + dagnaam + lijn + datum/aantal; vandaag in primary), reisregel in tertiary boven en onder de lessen, compacte leskaarten, "Geen lessen" bij vrije dag.
 6. **Instellingen** – Rooster koppelen, thuisstation, schoolstation + looptijd, vertrekmelding (switch), dynamische kleur (switch).
 7. **Rooster koppelen** – twee opties:
    - *Sleutel typen*: Wear `RemoteInput` (toetsenbord, dicteren, of "typ op telefoon"-handoff van Gboard). Alleen de GUID.
@@ -71,8 +71,8 @@ Terug = swipe-to-dismiss (systeem) of EdgeButton "Terug".
 - **Thema**: `MaterialTheme(colorScheme = dynamicColorScheme(context) ?: brandScheme, motionScheme = MotionScheme.expressive())`. Brand-fallback: seed-hue 265 (Windesheim-blauw is te fel; paars-blauw leest beter op zwart).
 - **Kleurrollen**: primary = EdgeButton/ring/actieve items; primaryContainer = huidige les en gekozen trein; tertiary(Container) = reis/bus-acties; error = vertraging; surfaceContainer(Low/High) = kaarten; achtergrond zwart.
 - **Typografie**: Roboto Flex. `arcMedium` TimeText, `displayLarge` lokaal, `numeralExtraLarge` spoor/countdown (tabular), `titleMedium` lesnaam, `labelMedium` meta, `bodyLarge` detailwaarden.
-- **Componenten**: `AppScaffold` + `ScreenScaffold` (TimeText + ScrollIndicator automatisch), `TransformingLazyColumn` voor alle lijsten, `EdgeButton` (Large) voor de hoofdactie, `Card`/`TitleCard`, `SwitchButton`, `ListHeader`, `HorizontalPagerScaffold` voor week, `CircularProgressIndicator` voor de ring, `ConfirmationDialog`, `OpenOnPhoneDialog`.
-- **Motion**: shape-morphing op druk (hoekradius 26→14 dp), items schalen/vervagen langs de schermrand, ring vult met emphasized easing, pagina's schuiven met fade + scale, pop-animatie op bevestiging.
+- **Componenten**: `AppScaffold` + `ScreenScaffold` (TimeText + ScrollIndicator automatisch), `TransformingLazyColumn` voor alle lijsten, `EdgeButton` (Large) voor de hoofdactie, `Card`/`TitleCard`, `SwitchButton`, `ListHeader`, `CircularProgressIndicator` voor de ring, `ConfirmationDialog`, `OpenOnPhoneDialog`.
+- **Motion**: shape-morphing op druk (hoekradius 26→14 dp), items schalen/vervagen langs de schermrand én krimpen horizontaal naar de koorde-breedte van de cirkel (`TransformingLazyColumn` + custom `TransformationSpec`), zodat kaarten zichtbaar in de ronde rand passen, ring vult met emphasized easing, pagina's schuiven met fade + scale, pop-animatie op bevestiging.
 - **Rond scherm**: content 30 dp zijmarge, bovenste 82 px vrij voor TimeText, onderste item eindigt boven de EdgeButton.
 
 ## 5. Architectuur (Kotlin, single-module + companion)

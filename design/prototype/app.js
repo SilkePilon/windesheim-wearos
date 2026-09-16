@@ -32,7 +32,7 @@
     if (name === 'phone') setTimeout(() => { if (stack.at(-1) === 'phone') { show('done'); setTimeout(() => goHome(), 1600); } }, 2200);
   }
   function goBack() { if (stack.length > 1) show(stack[stack.length - 2], { back: true }); }
-  function goHome() { while (stack.length > 1) stack.pop(); pages.forEach(p => p.classList.remove('active', 'leaving', 'back-out')); pageEl('home').classList.add('active'); updateNav(); animateRing(); }
+  function goHome() { while (stack.length > 1) stack.pop(); pageEl('home').querySelector('[data-tlc]').scrollTop = 0; pages.forEach(p => p.classList.remove('active', 'leaving', 'back-out')); pageEl('home').classList.add('active'); updateNav(); animateRing(); }
 
   screen.addEventListener('click', e => {
     const t = e.target.closest('[data-open],[data-back],[data-toggle],[data-refresh],[data-validate]');
@@ -63,26 +63,40 @@
   screen.addEventListener('pointerup', e => { if (sx !== null && e.clientX - sx > 70) goBack(); sx = null; });
   document.addEventListener('keydown', e => {
     if (e.key === 'ArrowLeft' || e.key === 'Escape') goBack();
-    if (stack.at(-1) === 'week') { if (e.key === 'ArrowRight') setPager(pagerIdx + 1); if (e.key === 'ArrowLeft') { e.stopImmediatePropagation(); } }
     if (stack.at(-1) === 'keyInput' && /^[0-9a-f-]$/i.test(e.key)) typeKey(e.key);
     if (stack.at(-1) === 'keyInput' && e.key === 'Backspace') typeKey(null);
   }, true);
 
-  /* ---------- TransformingLazyColumn emulation ---------- */
+  /* ---------- TransformingLazyColumn emulation ----------
+     Each item is scaled (a) by distance from the vertical centre, like the
+     TransformingLazyColumn morphing, and (b) horizontally to the chord width of
+     the round display at that height, so cards visibly "fit" the circle. */
+  const R = 192, SIDE = 30;                       // screen radius, list side padding (px)
   function transformList(page) {
     const list = page.querySelector('[data-tlc]');
     if (!list) return;
     const r = list.getBoundingClientRect();
-    const center = r.top + r.height / 2;
+    const cy = r.top + r.height / 2;
+    const fullW = r.width - SIDE * 2;
     list.querySelectorAll('.tlc-item').forEach(el => {
       const b = el.getBoundingClientRect();
       const c = b.top + b.height / 2;
-      const d = Math.min(1, Math.abs(c - center) / (r.height / 2));   // 0 = middle, 1 = edge
-      const edge = Math.max(0, (d - 0.55) / 0.45);                    // start shrinking at 55% out
-      const s = 1 - edge * 0.28;
-      el.style.transform = `scale(${s})`;
-      el.style.opacity = String(1 - edge * 0.75);
+      const dy = Math.min(R, Math.abs(c - cy));
+      const d = dy / R;                                          // 0 centre .. 1 edge
+      const edge = Math.max(0, (d - 0.5) / 0.5);
+      const ease = edge * edge * (3 - 2 * edge);                 // smoothstep
+      const isHero = el.classList.contains('hero-full');
+      const sy = 1 - ease * (isHero ? 0.55 : 0.32);
+      const chord = 2 * Math.sqrt(Math.max(0, R * R - dy * dy)) - 24;
+      const sx = Math.min(sy, Math.max(0.55, chord / fullW));
+      el.style.transform = isHero ? `scale(${sy})` : `scale(${sx}, ${sy})`;
+      el.style.opacity = String(1 - ease * 0.85);
     });
+    if (page.dataset.page === 'home') {
+      const t = list.scrollTop;
+      document.getElementById('scrollHint').style.opacity = t < 20 ? '1' : '0';
+      document.getElementById('homeEdge').classList.toggle('hidden', t < R * 0.9);
+    }
   }
   const TRACK = 200 * Math.PI * (Math.asin(54 / 200) * 2) / Math.PI; // approx arc length, fine for demo
   function updateScrollIndicator(page) {
@@ -104,26 +118,14 @@
   document.getElementById('watch').addEventListener('wheel', e => {
     const list = pageEl(stack.at(-1)).querySelector('[data-tlc]');
     if (list) { list.scrollTop += e.deltaY; e.preventDefault(); }
-    else if (stack.at(-1) === 'week') { if (Math.abs(e.deltaY) > 8) setPager(pagerIdx + Math.sign(e.deltaY)); e.preventDefault(); }
   }, { passive: false });
 
   /* ---------- Hero ring ---------- */
   function animateRing() {
     const ring = document.getElementById('ringFg');
-    ring.style.strokeDashoffset = '327';
-    requestAnimationFrame(() => requestAnimationFrame(() => { ring.style.strokeDashoffset = String(327 * (1 - 0.62)); }));
+    ring.style.strokeDashoffset = '340';
+    requestAnimationFrame(() => requestAnimationFrame(() => { ring.style.strokeDashoffset = String(340 * (1 - 0.62)); }));
   }
-
-  /* ---------- Pager ---------- */
-  const track = document.querySelector('.pager-track');
-  const dots = document.getElementById('pageDots');
-  const N = track.children.length; let pagerIdx = 2;
-  for (let i = 0; i < N; i++) dots.appendChild(document.createElement('i'));
-  function setPager(i) { pagerIdx = Math.max(0, Math.min(N - 1, i)); track.style.transform = `translateX(${-pagerIdx * 100}%)`; [...dots.children].forEach((d, j) => d.classList.toggle('on', j === pagerIdx)); }
-  setPager(pagerIdx);
-  let px = null;
-  track.addEventListener('pointerdown', e => { px = e.clientX; });
-  track.addEventListener('pointerup', e => { if (px === null) return; const dx = e.clientX - px; if (Math.abs(dx) > 40) setPager(pagerIdx + (dx < 0 ? 1 : -1)); px = null; });
 
   /* ---------- RemoteInput mock ---------- */
   const keyField = document.getElementById('keyField');

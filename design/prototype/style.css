@@ -108,16 +108,16 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .tlc-spacer-top { height: 82px; }
 .tlc-spacer-bottom { height: 110px; }
 .tlc-item { display: block; width: 100%; margin: 0 auto 8px; transform-origin: center; will-change: transform, opacity; transition: border-radius .25s var(--spring); }
+.tlc-item.hero-full { height: var(--d); margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; padding-top: 6px; }
 .tlc-item.center { text-align: center; padding: 6px 0 4px; }
 .tlc-item.center > * { margin: 0 auto; }
 .list-header { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 14px 4px; }
 
-.hero-block { text-align: center; padding-top: 2px; }
 .title-arc { font-size: 12px; font-weight: 500; color: var(--on-surface-variant); margin-bottom: 4px; letter-spacing: .3px; }
-.hero-ring { position: relative; width: 150px; height: 150px; margin: 0 auto; }
+.hero-ring { position: relative; width: 236px; height: 236px; margin: 0 auto; }
 .hero-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-.ring-bg { fill: none; stroke: var(--surface-container); stroke-width: 8; }
-.ring-fg { fill: none; stroke: var(--primary); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 327; stroke-dashoffset: 327; transition: stroke-dashoffset 1.2s var(--emph); }
+.ring-bg { fill: none; stroke: var(--surface-container); stroke-width: 6; }
+.ring-fg { fill: none; stroke: var(--primary); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 340; stroke-dashoffset: 340; transition: stroke-dashoffset 1.2s var(--emph); }
 .hero-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .hero-icon { font-size: 40px; color: var(--primary); margin-bottom: 6px; }
 
@@ -182,19 +182,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .edge-button.tonal { background: var(--surface-container-high); color: var(--on-surface); }
 .edge-button.hidden { opacity: 0; transform: translate(-50%, 30px); pointer-events: none; }
 
-/* ---------- Pager ---------- */
-.pager { position: absolute; inset: 0; }
-.pager-track { position: absolute; inset: 0; display: flex; transition: transform .5s var(--emph); }
-.pager-page { flex: 0 0 100%; padding: 88px 44px 0; text-align: center; }
-.mini { display: flex; gap: 10px; align-items: center; background: var(--surface-container); border-radius: 22px; padding: 10px 14px; margin: 8px 0; text-align: left; font-size: 13px; }
-.mini .numeral-small { color: var(--primary); min-width: 44px; }
-.mini-travel { display: flex; gap: 8px; align-items: center; justify-content: center; margin-top: 10px; color: var(--tertiary); font-size: 12px; font-weight: 500; }
-.free { padding-top: 60px; color: var(--on-surface-variant); }
-.free .big { font-size: 44px; color: var(--secondary-dim); }
-.page-dots { position: absolute; bottom: 88px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; }
-.page-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--outline); transition: transform .3s var(--spring), background .3s; }
-.page-dots i.on { background: var(--primary); transform: scale(1.4); }
-
 /* ---------- Key input / phone / confirm ---------- */
 .keyinput { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 0 44px 40px; text-align: center; }
 .keyfield { width: 100%; min-height: 48px; border-radius: 18px; background: var(--surface-container); padding: 12px 14px; font-family: "Roboto Mono", monospace; font-size: 13px; word-break: break-all; text-align: left; }
@@ -222,3 +209,24 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .nav button.on { background: var(--primary); color: var(--on-primary); }
 .notes { margin: 0; padding-left: 18px; color: #b9b9c3; font-size: 13px; line-height: 1.5; }
 .notes b { color: #e8e8ec; }
+
+/* ---------- Full-screen hero ---------- */
+.numeral-hero { font-size: 72px; line-height: 72px; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -2px; font-variation-settings: "wdth" 95, "opsz" 72; color: var(--on-surface); }
+.numeral-hero .unit { font-size: 18px; margin-left: 4px; letter-spacing: 0; color: var(--on-surface-variant); font-weight: 500; }
+.hero-sub { margin-top: 6px; color: var(--primary); }
+.hero-sub .msr { font-size: 15px; vertical-align: -3px; margin-right: 3px; }
+.scroll-hint { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); color: var(--on-surface-variant); animation: bounce 1.6s var(--emph) infinite; transition: opacity .3s; }
+.scroll-hint .msr { font-size: 28px; }
+@keyframes bounce { 0%, 100% { transform: translate(-50%, 0) } 50% { transform: translate(-50%, 7px) } }
+
+/* ---------- Week list: day separators ---------- */
+.day-sep { display: flex; align-items: center; gap: 8px; padding: 14px 10px 6px; position: relative; }
+.day-sep::after { content: ""; flex: 1; height: 1px; background: var(--outline); opacity: .45; margin-left: 4px; }
+.day-sep .label-small { order: 3; margin-left: 6px; }
+.day-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--secondary-dim); flex: none; }
+.day-sep.today .day-dot { background: var(--primary); box-shadow: 0 0 0 4px color-mix(in oklch, var(--primary) 30%, transparent); }
+.day-sep.today .title-small, .day-sep.today .label-small { color: var(--primary); }
+.day-free { text-align: center; padding: 4px 0 6px; }
+.travel-row { display: flex; align-items: center; gap: 8px; padding: 4px 14px; color: var(--tertiary); }
+.travel-row .msr { font-size: 16px; vertical-align: -3px; }
+.card.compact { min-height: 54px; padding: 10px 14px; border-radius: 22px; }

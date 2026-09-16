@@ -38,16 +38,17 @@
         <!-- ===== Screen: Vandaag (home) ===== -->
         <div class="page active" data-page="home">
           <div class="tlc" data-tlc>
-            <div class="tlc-spacer-top"></div>
-            <div class="tlc-item hero-block">
+            <div class="tlc-item hero-full" id="heroFull">
               <div class="title-arc">Woensdag 23 sep</div>
               <div class="hero-ring" id="heroRing">
-                <svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52"/><circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52"/></svg>
+                <svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="54"/><circle class="ring-fg" id="ringFg" cx="60" cy="60" r="54"/></svg>
                 <div class="hero-text">
                   <div class="label-medium dim">volgende les over</div>
-                  <div class="numeral-large" id="heroCountdown">23<span class="unit">min</span></div>
+                  <div class="numeral-hero" id="heroCountdown">23<span class="unit">min</span></div>
+                  <div class="label-medium hero-sub"><span class="msr">meeting_room</span>T3.06 · Leerteam</div>
                 </div>
               </div>
+              <div class="scroll-hint" id="scrollHint"><span class="msr">keyboard_arrow_down</span></div>
             </div>
 
             <div class="tlc-item list-header"><span class="title-small">Vandaag</span><span class="label-small dim">4 lessen · 08:30–16:30</span></div>
@@ -102,7 +103,7 @@
             <button class="tlc-item chip" data-open="settings"><span class="msr">settings</span><span class="label-large">Instellingen</span></button>
             <div class="tlc-spacer-bottom"></div>
           </div>
-          <button class="edge-button" data-open="travel"><span class="msr">directions_walk</span>Reis plannen</button>
+          <button class="edge-button hidden" id="homeEdge" data-open="travel"><span class="msr">directions_walk</span>Reis plannen</button>
         </div>
 
         <!-- ===== Screen: Les detail ===== -->
@@ -193,15 +194,37 @@
 
         <!-- ===== Screen: Week (pager) ===== -->
         <div class="page" data-page="week">
-          <div class="pager" id="pager">
-            <div class="pager-track">
-              <div class="pager-page"><div class="title-arc">Maandag 21 sep</div><div class="free"><span class="msr big">weekend</span><div class="title-medium">Geen lessen</div></div></div>
-              <div class="pager-page"><div class="title-arc">Dinsdag 22 sep</div><div class="mini"><span class="numeral-small">08:30</span><span>BC1 1.1a · T4.03</span></div><div class="mini-travel"><span class="msr">train</span>Vertrek thuis 07:12</div></div>
-              <div class="pager-page"><div class="title-arc">Woensdag 23 sep</div><div class="mini"><span class="numeral-small">11:30</span><span>BC1 1.2a · T4.03</span></div><div class="mini"><span class="numeral-small">14:30</span><span>Leerteam · T3.06</span></div><div class="mini"><span class="numeral-small">15:30</span><span>BC1 1.2b · T4.03</span></div></div>
-              <div class="pager-page"><div class="title-arc">Donderdag 24 sep</div><div class="mini"><span class="numeral-small">08:30</span><span>BC1 1.3a · T4.03</span></div><div class="mini"><span class="numeral-small">12:30</span><span>BC1 1.3b · T4.03</span></div><div class="mini-travel"><span class="msr">train</span>Trein terug 14:41</div></div>
-              <div class="pager-page"><div class="title-arc">Vrijdag 25 sep</div><div class="mini"><span class="numeral-small">10:30</span><span>BC1 1.4a · T4.03</span></div><div class="mini"><span class="numeral-small">14:30</span><span>BC1 1.4b · T4.03</span></div></div>
-            </div>
-            <div class="page-dots" id="pageDots"></div>
+          <div class="tlc" data-tlc>
+            <div class="tlc-spacer-top"></div>
+            <div class="tlc-item list-header"><span class="title-small">Week 39</span><span class="label-small dim">21 – 25 sep</span></div>
+
+            <div class="tlc-item day-sep"><span class="day-dot"></span><span class="title-small">Maandag</span><span class="label-small dim">21 · vrij</span></div>
+            <div class="tlc-item day-free label-medium dim">Geen lessen</div>
+
+            <div class="tlc-item day-sep"><span class="day-dot"></span><span class="title-small">Dinsdag</span><span class="label-small dim">22 · 1 les</span></div>
+            <div class="tlc-item travel-row"><span class="msr">train</span><span class="label-medium">Vertrek thuis 07:12 · IC 07:33</span></div>
+            <button class="tlc-item card compact" data-open="detail" data-idx="0"><div class="card-time"><span class="numeral-small">08:30</span><span class="label-small dim">10:30</span></div><div class="card-body"><div class="title-medium">BC1 1.1a</div><div class="label-medium dim"><span class="msr">meeting_room</span>T4.03 · R Hulsing</div></div></button>
+            <div class="tlc-item travel-row"><span class="msr">train</span><span class="label-medium">Terug IC 10:41 · spoor 5</span></div>
+
+            <div class="tlc-item day-sep today"><span class="day-dot"></span><span class="title-small">Woensdag</span><span class="label-small">23 · vandaag</span></div>
+            <div class="tlc-item travel-row"><span class="msr">train</span><span class="label-medium">Vertrek thuis 10:12 · IC 10:33</span></div>
+            <button class="tlc-item card compact" data-open="detail" data-idx="1"><div class="card-time"><span class="numeral-small">11:30</span><span class="label-small dim">14:30</span></div><div class="card-body"><div class="title-medium">BC1 1.2a</div><div class="label-medium dim"><span class="msr">meeting_room</span>T4.03 · TG Huizinga</div></div></button>
+            <button class="tlc-item card compact" data-open="detail" data-idx="2"><div class="card-time"><span class="numeral-small">14:30</span><span class="label-small dim">15:30</span></div><div class="card-body"><div class="title-medium">Leerteam</div><div class="label-medium dim"><span class="msr">meeting_room</span>T3.06 · MF Reuvers</div></div></button>
+            <button class="tlc-item card compact" data-open="detail" data-idx="3"><div class="card-time"><span class="numeral-small">15:30</span><span class="label-small dim">16:30</span></div><div class="card-body"><div class="title-medium">BC1 1.2b</div><div class="label-medium dim"><span class="msr">meeting_room</span>T4.03 · TG Huizinga</div></div></button>
+            <div class="tlc-item travel-row"><span class="msr">train</span><span class="label-medium">Terug IC 16:41 · spoor 5</span></div>
+
+            <div class="tlc-item day-sep"><span class="day-dot"></span><span class="title-small">Donderdag</span><span class="label-small dim">24 · 2 lessen</span></div>
+            <div class="tlc-item travel-row"><span class="msr">train</span><span class="label-medium">Vertrek thuis 07:12 · IC 07:33</span></div>
+            <button class="tlc-item card compact" data-open="detail" data-idx="0"><div class="card-time"><span class="numeral-small">08:30</span><span class="label-small dim">10:30</span></div><div class="card-body"><div class="title-medium">BC1 1.3a</div><div class="label-medium dim"><span class="msr">meeting_room</span>T4.03 · AJG Clarijs</div></div></button>
+            <button class="tlc-item card compact" data-open="detail" data-idx="0"><div class="card-time"><span class="numeral-small">12:30</span><span class="label-small dim">14:30</span></div><div class="card-body"><div class="title-medium">BC1 1.3b</div><div class="label-medium dim"><span class="msr">meeting_room</span>T4.03 · AJG Clarijs</div></div></button>
+            <div class="tlc-item travel-row"><span class="msr">train</span><span class="label-medium">Terug IC 14:41 · spoor 5</span></div>
+
+            <div class="tlc-item day-sep"><span class="day-dot"></span><span class="title-small">Vrijdag</span><span class="label-small dim">25 · 2 lessen</span></div>
+            <div class="tlc-item travel-row"><span class="msr">train</span><span class="label-medium">Vertrek thuis 09:12 · IC 09:33</span></div>
+            <button class="tlc-item card compact" data-open="detail" data-idx="0"><div class="card-time"><span class="numeral-small">10:30</span><span class="label-small dim">12:30</span></div><div class="card-body"><div class="title-medium">BC1 1.4a</div><div class="label-medium dim"><span class="msr">meeting_room</span>T4.03 · R Hulsing</div></div></button>
+            <button class="tlc-item card compact" data-open="detail" data-idx="0"><div class="card-time"><span class="numeral-small">14:30</span><span class="label-small dim">16:30</span></div><div class="card-body"><div class="title-medium">BC1 1.4b</div><div class="label-medium dim"><span class="msr">meeting_room</span>T4.03 · R Hulsing</div></div></button>
+            <div class="tlc-item travel-row"><span class="msr">train</span><span class="label-medium">Terug IC 16:41 · spoor 5</span></div>
+            <div class="tlc-spacer-bottom"></div>
           </div>
           <button class="edge-button tonal" data-back><span class="msr">arrow_back</span>Terug</button>
         </div>
@@ -283,8 +306,9 @@
 
     <h2>Materiaal 3 Expressive · toegepast</h2>
     <ul class="notes">
+      <li><b>Full-screen hero</b> als eerste item, met scroll-hint (zoals Fitbit/Weer op Wear OS 6).</li>
       <li><b>TimeText</b> gebogen bovenin (arcMedium, Roboto Flex).</li>
-      <li><b>TransformingLazyColumn</b>: items schalen &amp; vervagen langs de rand.</li>
+      <li><b>TransformingLazyColumn</b>: items krimpen naar de cirkelbreedte (chord-fit) en vervagen langs de rand.</li>
       <li><b>ScrollIndicator</b> rechts, volgt de kromming.</li>
       <li><b>EdgeButton</b> onderaan, vorm past bij de rand.</li>
       <li><b>Shape morphing</b> op druk: hoekradius springt.</li>
