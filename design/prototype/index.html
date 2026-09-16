@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windesheim Wear OS · M3 Expressive prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght,wdth@8..144,300..900,75..125&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..700,0..1,0">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="page-head">
+  <h1>Windesheim <span>op je pols</span></h1>
+  <p>Klikbaar Material 3 Expressive prototype voor Pixel Watch 4. Klik door de schermen, draai de kroon (scroll) in de lijst, en wissel van wijzerplaatkleur.</p>
+</header>
+
+<main class="stage">
+
+  <!-- ============ WATCH ============ -->
+  <section class="watch-wrap">
+    <div class="watch" id="watch">
+      <div class="screen" id="screen">
+
+        <!-- Curved TimeText (arcMedium) -->
+        <svg class="timetext" viewBox="0 0 408 408" aria-hidden="true">
+          <defs><path id="arcTop" d="M 64,204 A 140,140 0 0 1 344,204"/></defs>
+          <text class="arc"><textPath href="#arcTop" startOffset="50%" text-anchor="middle" id="timeText">14:07</textPath></text>
+        </svg>
+
+        <!-- ScrollIndicator (right edge) -->
+        <svg class="scrollind" viewBox="0 0 408 408" aria-hidden="true">
+          <path class="track" d="M 380,150 A 200,200 0 0 1 380,258"/>
+          <path class="thumb" id="scrollThumb" d="M 380,150 A 200,200 0 0 1 380,258"/>
+        </svg>
+
+        <!-- ===== Screen: Vandaag (home) ===== -->
+        <div class="page active" data-page="home">
+          <div class="tlc" data-tlc>
+            <div class="tlc-spacer-top"></div>
+            <div class="tlc-item hero-block">
+              <div class="title-arc">Woensdag 23 sep</div>
+              <div class="hero-ring" id="heroRing">
+                <svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52"/><circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52"/></svg>
+                <div class="hero-text">
+                  <div class="label-medium dim">volgende les over</div>
+                  <div class="numeral-large" id="heroCountdown">23<span class="unit">min</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tlc-item list-header"><span class="title-small">Vandaag</span><span class="label-small dim">4 lessen · 08:30–16:30</span></div>
+
+            <button class="tlc-item card card-past" data-open="detail" data-idx="0">
+              <div class="card-time"><span class="numeral-small">08:30</span><span class="label-small dim">10:30</span></div>
+              <div class="card-body">
+                <div class="title-medium">BC1 1.1a</div>
+                <div class="label-medium dim"><span class="msr">meeting_room</span>T4.03 · R Hulsing</div>
+              </div>
+              <span class="msr chev">check</span>
+            </button>
+
+            <button class="tlc-item card card-now" data-open="detail" data-idx="1">
+              <div class="card-time"><span class="numeral-small">11:30</span><span class="label-small">14:30</span></div>
+              <div class="card-body">
+                <div class="title-medium">BC1 1.2a</div>
+                <div class="label-medium"><span class="msr">meeting_room</span>T4.03 · TG Huizinga</div>
+                <div class="progress"><div class="progress-fill" style="width:88%"></div></div>
+              </div>
+              <span class="badge">nu</span>
+            </button>
+
+            <button class="tlc-item card" data-open="detail" data-idx="2">
+              <div class="card-time"><span class="numeral-small">14:30</span><span class="label-small dim">15:30</span></div>
+              <div class="card-body">
+                <div class="title-medium">Leerteam</div>
+                <div class="label-medium dim"><span class="msr">meeting_room</span>T3.06 · MF Reuvers</div>
+              </div>
+              <span class="msr chev">chevron_right</span>
+            </button>
+
+            <button class="tlc-item card card-last" data-open="detail" data-idx="3">
+              <div class="card-time"><span class="numeral-small">15:30</span><span class="label-small dim">16:30</span></div>
+              <div class="card-body">
+                <div class="title-medium">BC1 1.2b</div>
+                <div class="label-medium dim"><span class="msr">meeting_room</span>T4.03 · TG Huizinga</div>
+              </div>
+              <span class="msr chev">chevron_right</span>
+            </button>
+
+            <button class="tlc-item card card-tertiary" data-open="travel">
+              <span class="msr big">train</span>
+              <div class="card-body">
+                <div class="title-medium">Naar huis</div>
+                <div class="label-medium">Laatste les 16:30 · trein 16:41</div>
+              </div>
+              <span class="msr chev">chevron_right</span>
+            </button>
+
+            <button class="tlc-item chip" data-open="week"><span class="msr">calendar_view_week</span><span class="label-large">Deze week</span></button>
+            <button class="tlc-item chip" data-open="settings"><span class="msr">settings</span><span class="label-large">Instellingen</span></button>
+            <div class="tlc-spacer-bottom"></div>
+          </div>
+          <button class="edge-button" data-open="travel"><span class="msr">directions_walk</span>Reis plannen</button>
+        </div>
+
+        <!-- ===== Screen: Les detail ===== -->
+        <div class="page" data-page="detail">
+          <div class="tlc" data-tlc>
+            <div class="tlc-spacer-top"></div>
+            <div class="tlc-item center">
+              <div class="label-medium dim" id="dTime">11:30 – 14:30</div>
+              <div class="display-large" id="dRoom">T4.03</div>
+              <div class="title-medium" id="dName">BC1 1.2a</div>
+            </div>
+            <div class="tlc-item row-info"><span class="msr">person</span><div><div class="label-small dim">Docent</div><div class="body-large" id="dTeacher">TG Huizinga</div></div></div>
+            <div class="tlc-item row-info"><span class="msr">groups</span><div><div class="label-small dim">Klas</div><div class="body-large" id="dClass">ICTBC1c</div></div></div>
+            <div class="tlc-item row-info"><span class="msr">school</span><div><div class="label-small dim">Onderwijseenheid</div><div class="body-large">Basisconcepten ICT 1</div></div></div>
+            <div class="tlc-item row-info"><span class="msr">apartment</span><div><div class="label-small dim">Gebouw</div><div class="body-large">T · 4e verdieping</div></div></div>
+            <div class="tlc-spacer-bottom"></div>
+          </div>
+          <button class="edge-button tonal" data-back><span class="msr">arrow_back</span>Terug</button>
+        </div>
+
+        <!-- ===== Screen: Reis ===== -->
+        <div class="page" data-page="travel">
+          <div class="tlc" data-tlc>
+            <div class="tlc-spacer-top"></div>
+            <div class="tlc-item center">
+              <div class="label-medium dim">Naar huis · vertrek over</div>
+              <div class="numeral-extra-large" id="travelCountdown">12<span class="unit">min</span></div>
+              <div class="label-medium dim">laatste les eindigt 16:30</div>
+            </div>
+
+            <div class="tlc-item list-header"><span class="title-small">Route</span></div>
+
+            <div class="tlc-item leg leg-walk">
+              <span class="msr big">directions_walk</span>
+              <div class="card-body">
+                <div class="title-medium">Loop 9 min</div>
+                <div class="label-medium dim">Campus → Zwolle · 700 m</div>
+              </div>
+              <div class="numeral-small">16:32</div>
+            </div>
+
+            <div class="tlc-item leg leg-train" data-open="trainDetail">
+              <div class="leg-badge">IC</div>
+              <div class="card-body">
+                <div class="title-medium">16:41 <span class="delay">+2</span></div>
+                <div class="label-medium dim">Zwolle → Amersfoort C. · spoor 5</div>
+              </div>
+              <span class="msr chev">chevron_right</span>
+            </div>
+
+            <div class="tlc-item leg leg-train alt" data-open="trainDetail">
+              <div class="leg-badge bus">Bus 1</div>
+              <div class="card-body">
+                <div class="title-medium">16:35</div>
+                <div class="label-medium dim">halte Campus · 3 min lopen</div>
+              </div>
+              <span class="msr chev">chevron_right</span>
+            </div>
+
+            <div class="tlc-item list-header"><span class="title-small">Later</span></div>
+            <div class="tlc-item leg"><div class="leg-badge">SPR</div><div class="card-body"><div class="title-medium">16:56</div><div class="label-medium dim">spoor 6 · 1 overstap</div></div></div>
+            <div class="tlc-item leg"><div class="leg-badge">IC</div><div class="card-body"><div class="title-medium">17:11</div><div class="label-medium dim">spoor 5</div></div></div>
+            <div class="tlc-spacer-bottom"></div>
+          </div>
+          <button class="edge-button tonal" data-refresh><span class="msr">refresh</span>Vernieuwen</button>
+        </div>
+
+        <!-- ===== Screen: Trein detail ===== -->
+        <div class="page" data-page="trainDetail">
+          <div class="tlc" data-tlc>
+            <div class="tlc-spacer-top"></div>
+            <div class="tlc-item center">
+              <div class="label-medium dim">Intercity · Zwolle</div>
+              <div class="display-large">16:43</div>
+              <div class="label-medium"><span class="delay-pill">+2 min</span> gepland 16:41</div>
+            </div>
+            <div class="tlc-item platform">
+              <div class="label-small dim">Spoor</div>
+              <div class="numeral-extra-large">5</div>
+            </div>
+            <div class="tlc-item row-info"><span class="msr">flag</span><div><div class="label-small dim">Richting</div><div class="body-large">Amsterdam Centraal</div></div></div>
+            <div class="tlc-item row-info"><span class="msr">location_on</span><div><div class="label-small dim">Aankomst thuis</div><div class="body-large">17:38 · Amersfoort C.</div></div></div>
+            <div class="tlc-item row-info"><span class="msr">directions_walk</span><div><div class="label-small dim">Nu vertrekken?</div><div class="body-large">Ja, 9 min lopen, 4 min marge</div></div></div>
+            <div class="tlc-spacer-bottom"></div>
+          </div>
+          <button class="edge-button tonal" data-back><span class="msr">arrow_back</span>Terug</button>
+        </div>
+
+        <!-- ===== Screen: Week (pager) ===== -->
+        <div class="page" data-page="week">
+          <div class="pager" id="pager">
+            <div class="pager-track">
+              <div class="pager-page"><div class="title-arc">Maandag 21 sep</div><div class="free"><span class="msr big">weekend</span><div class="title-medium">Geen lessen</div></div></div>
+              <div class="pager-page"><div class="title-arc">Dinsdag 22 sep</div><div class="mini"><span class="numeral-small">08:30</span><span>BC1 1.1a · T4.03</span></div><div class="mini-travel"><span class="msr">train</span>Vertrek thuis 07:12</div></div>
+              <div class="pager-page"><div class="title-arc">Woensdag 23 sep</div><div class="mini"><span class="numeral-small">11:30</span><span>BC1 1.2a · T4.03</span></div><div class="mini"><span class="numeral-small">14:30</span><span>Leerteam · T3.06</span></div><div class="mini"><span class="numeral-small">15:30</span><span>BC1 1.2b · T4.03</span></div></div>
+              <div class="pager-page"><div class="title-arc">Donderdag 24 sep</div><div class="mini"><span class="numeral-small">08:30</span><span>BC1 1.3a · T4.03</span></div><div class="mini"><span class="numeral-small">12:30</span><span>BC1 1.3b · T4.03</span></div><div class="mini-travel"><span class="msr">train</span>Trein terug 14:41</div></div>
+              <div class="pager-page"><div class="title-arc">Vrijdag 25 sep</div><div class="mini"><span class="numeral-small">10:30</span><span>BC1 1.4a · T4.03</span></div><div class="mini"><span class="numeral-small">14:30</span><span>BC1 1.4b · T4.03</span></div></div>
+            </div>
+            <div class="page-dots" id="pageDots"></div>
+          </div>
+          <button class="edge-button tonal" data-back><span class="msr">arrow_back</span>Terug</button>
+        </div>
+
+        <!-- ===== Screen: Instellingen ===== -->
+        <div class="page" data-page="settings">
+          <div class="tlc" data-tlc>
+            <div class="tlc-spacer-top"></div>
+            <div class="tlc-item list-header"><span class="title-small">Instellingen</span></div>
+            <button class="tlc-item card" data-open="link"><span class="msr big">link</span><div class="card-body"><div class="title-medium">Rooster koppelen</div><div class="label-medium dim">ical.windesheim.nl · 6015…30e</div></div><span class="msr chev">chevron_right</span></button>
+            <button class="tlc-item card"><span class="msr big">home</span><div class="card-body"><div class="title-medium">Thuisstation</div><div class="label-medium dim">Amersfoort Centraal</div></div><span class="msr chev">chevron_right</span></button>
+            <button class="tlc-item card"><span class="msr big">school</span><div class="card-body"><div class="title-medium">Schoolstation</div><div class="label-medium dim">Zwolle · 9 min lopen</div></div><span class="msr chev">chevron_right</span></button>
+            <button class="tlc-item card switch" data-toggle><span class="msr big">notifications</span><div class="card-body"><div class="title-medium">Vertrekmelding</div><div class="label-medium dim">10 min voor vertrek</div></div><span class="sw on"></span></button>
+            <button class="tlc-item card switch" data-toggle><span class="msr big">palette</span><div class="card-body"><div class="title-medium">Wijzerplaatkleur</div><div class="label-medium dim">Dynamische kleuren</div></div><span class="sw on"></span></button>
+            <div class="tlc-spacer-bottom"></div>
+          </div>
+          <button class="edge-button tonal" data-back><span class="msr">arrow_back</span>Terug</button>
+        </div>
+
+        <!-- ===== Screen: Rooster koppelen ===== -->
+        <div class="page" data-page="link">
+          <div class="tlc" data-tlc>
+            <div class="tlc-spacer-top"></div>
+            <div class="tlc-item center">
+              <span class="msr big hero-icon">link</span>
+              <div class="title-medium">Rooster koppelen</div>
+              <div class="body-small dim">Plak de sleutel uit je ical-link<br>(deel na <b>key=</b>)</div>
+            </div>
+            <button class="tlc-item card" data-open="keyInput"><span class="msr big">keyboard</span><div class="card-body"><div class="title-medium">Sleutel typen</div><div class="label-medium dim">of dicteren</div></div></button>
+            <button class="tlc-item card" data-open="phone"><span class="msr big">phone_android</span><div class="card-body"><div class="title-medium">Via telefoon</div><div class="label-medium dim">Windesheim app → deel link</div></div></button>
+            <div class="tlc-spacer-bottom"></div>
+          </div>
+          <button class="edge-button tonal" data-back><span class="msr">arrow_back</span>Terug</button>
+        </div>
+
+        <!-- ===== Screen: Key input (RemoteInput mock) ===== -->
+        <div class="page" data-page="keyInput">
+          <div class="keyinput">
+            <div class="label-medium dim">Sleutel</div>
+            <div class="keyfield body-large" id="keyField"><span class="caret"></span></div>
+            <div class="keyhint label-small dim">6015c61d-105f-48ca-…</div>
+          </div>
+          <button class="edge-button" data-validate><span class="msr">check</span>Koppelen</button>
+        </div>
+
+        <!-- ===== Screen: Open on phone ===== -->
+        <div class="page" data-page="phone">
+          <div class="center-fill">
+            <div class="phone-anim"><span class="msr big">phone_android</span></div>
+            <div class="title-medium">Ga verder op je telefoon</div>
+            <div class="body-small dim">Plak je ical-link in de<br>Windesheim Wear-app</div>
+          </div>
+        </div>
+
+        <!-- ===== Screen: Confirmation ===== -->
+        <div class="page" data-page="done">
+          <div class="center-fill">
+            <div class="confirm-check"><span class="msr big">check</span></div>
+            <div class="title-medium">175 lessen geladen</div>
+            <div class="body-small dim">ICTBC1c · tot 30 jan</div>
+          </div>
+        </div>
+
+      </div><!-- /screen -->
+      <div class="crown" id="crown" title="Kroon – scroll hier"></div>
+      <div class="side-btn"></div>
+    </div>
+    <div class="watch-hint label-small">Swipe rechts of ← = terug · scroll = kroon</div>
+  </section>
+
+  <!-- ============ CONTROLS ============ -->
+  <aside class="controls">
+    <h2>Wijzerplaatkleur <small>(dynamic color)</small></h2>
+    <div class="swatches" id="swatches"></div>
+    <label class="slider">Hue <input type="range" id="hue" min="0" max="360" value="265"></label>
+
+    <h2>Schermen</h2>
+    <nav class="nav" id="nav"></nav>
+
+    <h2>Materiaal 3 Expressive · toegepast</h2>
+    <ul class="notes">
+      <li><b>TimeText</b> gebogen bovenin (arcMedium, Roboto Flex).</li>
+      <li><b>TransformingLazyColumn</b>: items schalen &amp; vervagen langs de rand.</li>
+      <li><b>ScrollIndicator</b> rechts, volgt de kromming.</li>
+      <li><b>EdgeButton</b> onderaan, vorm past bij de rand.</li>
+      <li><b>Shape morphing</b> op druk: hoekradius springt.</li>
+      <li><b>Kleurrollen</b>: primary / primaryDim / container / tertiary voor reisacties.</li>
+      <li><b>Numeral</b>-stijl (tabular) voor tijden en spoor.</li>
+      <li><b>Spring motion</b> (MotionScheme.expressive) op alle overgangen.</li>
+    </ul>
+  </aside>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
