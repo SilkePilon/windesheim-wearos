@@ -31,6 +31,7 @@ private fun heroContent(s: TodayState, now: Long): HeroContent {
     val cur = s.current
     val nxt = s.next
     return when {
+        s.lessons.isEmpty() -> HeroContent(s.freeDayLabel ?: "Geen lessen vandaag", "—", "", "Geniet van je vrije dag", null)
         cur != null && nxt != null -> HeroContent("Volgende les over", "${s.minutesToNext}", "min", "${nxt.name} · ${nxt.start.toHm()} – ${nxt.end.toHm()}", s.currentProgress)
         cur != null -> HeroContent("Les bezig", "${((cur.end - now) / 60_000).toInt()}", "min", "${cur.name} tot ${cur.end.toHm()}", s.currentProgress)
         nxt != null -> HeroContent("Volgende les over", "${s.minutesToNext}", "min", "${nxt.name} · ${nxt.start.toHm()} – ${nxt.end.toHm()}", null)

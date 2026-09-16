@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material3.*
 import nl.silkepilon.windesheim.domain.model.Lesson
@@ -29,15 +30,26 @@ fun LessonCard(
     Card(onClick = onClick, colors = colors, transformation = transformation,
          modifier = modifier.fillMaxWidth().alpha(if (state == LessonCardState.Past) 0.55f else 1f)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(horizontalAlignment = Alignment.End, modifier = Modifier.width(46.dp)) {
-                Text(lesson.start.toHm(), style = MaterialTheme.typography.numeralSmall, fontWeight = FontWeight.Bold)
-                Text(lesson.end.toHm(), style = MaterialTheme.typography.labelSmall, color = LocalContentColor.current.copy(alpha = .7f))
+            Column(horizontalAlignment = Alignment.End, modifier = Modifier.widthIn(min = 44.dp)) {
+                Text(
+                    lesson.start.toHm(), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
+                    maxLines = 1, softWrap = false,
+                )
+                Text(
+                    lesson.end.toHm(), style = MaterialTheme.typography.labelSmall,
+                    color = LocalContentColor.current.copy(alpha = .7f), maxLines = 1, softWrap = false,
+                )
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(lesson.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                Text("${lesson.room} · ${lesson.teacher}", style = MaterialTheme.typography.labelMedium,
-                     color = LocalContentColor.current.copy(alpha = .75f), maxLines = 1)
+                Text(
+                    lesson.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    "${lesson.room} · ${lesson.teacher}", style = MaterialTheme.typography.labelMedium,
+                    color = LocalContentColor.current.copy(alpha = .75f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
                 if (state == LessonCardState.Current && progress != null) {
                     Spacer(Modifier.height(8.dp))
                     LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
