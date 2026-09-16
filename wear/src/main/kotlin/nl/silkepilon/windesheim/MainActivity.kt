@@ -4,10 +4,23 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
 import androidx.wear.compose.material3.AppScaffold
+import androidx.wear.compose.navigation3.rememberSwipeDismissableSceneStrategy
+import nl.silkepilon.windesheim.ui.lesson.LessonDetailScreen
+import nl.silkepilon.windesheim.ui.nav.LessonDetail
+import nl.silkepilon.windesheim.ui.nav.SettingsRoute
+import nl.silkepilon.windesheim.ui.nav.Today
+import nl.silkepilon.windesheim.ui.nav.Week
+import nl.silkepilon.windesheim.ui.settings.SettingsScreen
 import nl.silkepilon.windesheim.ui.theme.WindesheimTheme
 import nl.silkepilon.windesheim.ui.today.TodayScreen
 import nl.silkepilon.windesheim.ui.today.TodayViewModel
+import nl.silkepilon.windesheim.ui.week.WeekScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -16,8 +29,28 @@ class MainActivity : ComponentActivity() {
         setContent {
             WindesheimTheme {
                 AppScaffold {
-                    val vm: TodayViewModel = viewModel { TodayViewModel(graph.lessons, graph.settings.settings) }
-                    TodayScreen(vm, onLesson = {}, onTravel = {}, onWeek = {}, onSettings = {})
+                    val backStack = rememberNavBackStack(Today)
+                    val todayVm: TodayViewModel = viewModel { TodayViewModel(graph.lessons, graph.settings.settings) }
+                    NavDisplay(
+                        backStack = backStack,
+                        sceneStrategies = listOf(rememberSwipeDismissableSceneStrategy()),
+                        entryDecorators = listOf(
+                            rememberSaveableStateHolderNavEntryDecorator(),
+                            rememberViewModelStoreNavEntryDecorator(),
+                        ),
+                        entryProvider = entryProvider {
+                            entry<Today> {
+                                TodayScreen(todayVm,
+                                    onLesson = { backStack.add(LessonDetail(it.uid)) },
+                                    onTravel = { },
+                                    onWeek = { backStack.add(Week) },
+                                    onSettings = { backStack.add(SettingsRoute) })
+                            }
+                            entry<LessonDetail> { key -> LessonDetailScreen(graph.lessons, key.uid, onBack = { backStack.removeLastOrNull() }) }
+                            entry<Week> { WeekScreen(graph.lessons, onLesson = { backStack.add(LessonDetail(it.uid)) }, onBack = { backStack.removeLastOrNull() }) }
+                            entry<SettingsRoute> { SettingsScreen(graph.settings, onLink = { }, onBack = { backStack.removeLastOrNull() }) }
+                        },
+                    )
                 }
             }
         }
