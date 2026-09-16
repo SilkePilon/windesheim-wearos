@@ -1,10 +1,12 @@
 package nl.silkepilon.windesheim.data.ical
 
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.util.concurrent.atomic.AtomicInteger
 
 class LessonRepositoryTest {
     @get:Rule val tmp = TemporaryFolder()
@@ -45,5 +47,16 @@ class LessonRepositoryTest {
         val repo = LessonRepository({ "BEGIN:VCALENDAR\nEND:VCALENDAR" }, tmp.newFile("c.json"))
         val r = repo.refresh("bad")
         assertThat(r.exceptionOrNull()).isInstanceOf(InvalidKeyException::class.java)
+    }
+
+    @Test fun `concurrent refresh calls are serialized and only hit network once`() = runTest {
+        val calls = AtomicInteger(0)
+        val repo = LessonRepository({ calls.incrementAndGet(); ics }, tmp.newFile("c.json"), clock = { 1_000_000L })
+        val a = async { repo.refresh("k") }
+        val b = async { repo.refresh("k") }
+        val results = listOf(a.await(), b.await())
+        assertThat(calls.get()).isEqualTo(1)
+        assertThat(results.all { it.isSuccess }).isTrue()
+        assertThat(results.all { it.getOrNull() == 175 }).isTrue()
     }
 }

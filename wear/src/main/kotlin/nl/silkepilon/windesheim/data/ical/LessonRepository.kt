@@ -3,6 +3,8 @@ package nl.silkepilon.windesheim.data.ical
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -18,6 +20,7 @@ class LessonRepository(
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
+    private val mutex = Mutex()
     private val _lessons = MutableStateFlow<List<Lesson>>(emptyList())
     private val _lastUpdated = MutableStateFlow<Long?>(null)
     val lessons: StateFlow<List<Lesson>> = _lessons
@@ -30,18 +33,27 @@ class LessonRepository(
         }
     }
 
-    suspend fun refresh(key: String, force: Boolean = false): Result<Int> {
+    suspend fun refresh(key: String, force: Boolean = false): Result<Int> = mutex.withLock {
         val last = _lastUpdated.value
         if (!force && last != null && clock() - last < FRESH_MS && _lessons.value.isNotEmpty()) {
-            return Result.success(_lessons.value.size)
+            return@withLock Result.success(_lessons.value.size)
         }
-        return runCatching {
+        runCatching {
             val parsed = IcalParser.parse(client.fetch(key))
             if (parsed.isEmpty()) throw InvalidKeyException("Feed contains no events")
             val now = clock()
-            withContext(Dispatchers.IO) { cacheFile.writeText(json.encodeToString(Cache(now, parsed))) }
+            withContext(Dispatchers.IO) { writeCacheAtomically(Cache(now, parsed)) }
             _lessons.value = parsed; _lastUpdated.value = now
             parsed.size
+        }
+    }
+
+    private fun writeCacheAtomically(cache: Cache) {
+        val tmpFile = File(cacheFile.parentFile, cacheFile.name + ".tmp")
+        tmpFile.writeText(json.encodeToString(cache))
+        if (!tmpFile.renameTo(cacheFile)) {
+            tmpFile.copyTo(cacheFile, overwrite = true)
+            tmpFile.delete()
         }
     }
 
