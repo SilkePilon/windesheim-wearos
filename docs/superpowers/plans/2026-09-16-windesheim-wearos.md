@@ -1320,7 +1320,7 @@ Visual truth: `design/screenshots/01-home.png`, `02-home-list.png`.
 - Consumes: `LessonRepository`, `SettingsStore`, `TodayPlanner`, components from Task 5.
 - Produces:
   ```kotlin
-  data class TodayUi(val loading: Boolean, val needsKey: Boolean, val state: TodayState?, val error: String?)
+  data class TodayUi(val loading: Boolean, val needsKey: Boolean, val state: TodayState?, val error: String?, val updatedAt: Long?)
   class TodayViewModel(repo: LessonRepository, settings: SettingsStore, clock: () -> Long = System::currentTimeMillis) : ViewModel() {
       val ui: StateFlow<TodayUi>; fun refresh(force: Boolean = false) }
   @Composable fun TodayScreen(vm: TodayViewModel, onLesson: (Lesson) -> Unit, onTravel: () -> Unit, onWeek: () -> Unit, onSettings: () -> Unit)
@@ -1383,7 +1383,7 @@ import nl.silkepilon.windesheim.data.settings.Settings
 import nl.silkepilon.windesheim.domain.today.TodayPlanner
 import nl.silkepilon.windesheim.domain.today.TodayState
 
-data class TodayUi(val loading: Boolean = true, val needsKey: Boolean = false, val state: TodayState? = null, val error: String? = null)
+data class TodayUi(val loading: Boolean = true, val needsKey: Boolean = false, val state: TodayState? = null, val error: String? = null, val updatedAt: Long? = null)
 
 class TodayViewModel(
     private val repo: LessonRepository,
@@ -1401,6 +1401,7 @@ class TodayViewModel(
             needsKey = s.icalKey.isBlank(),
             state = if (lessons.isEmpty()) null else TodayPlanner.plan(lessons, now),
             error = err,
+            updatedAt = repo.lastUpdated.value,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, TodayUi())
 
@@ -1535,10 +1536,24 @@ fun TodayScreen(vm: TodayViewModel, onLesson: (Lesson) -> Unit, onTravel: () -> 
                     transformation = SurfaceTransformation(spec), colors = ButtonDefaults.filledTonalButtonColors(),
                     icon = { Icon(Icons.Filled.Settings, null) }) { Text("Instellingen") }
             }
+            if (!ui.needsKey) item {
+                TextButton(onClick = { vm.refresh(force = true) }, modifier = Modifier.fillMaxWidth().transformedHeight(this, spec)) {
+                    Text(ui.updatedAt?.let { "Bijgewerkt ${it.toHm()}" } ?: "Nog niet bijgewerkt", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
         }
     }
 }
 ```
+Also refresh when the screen comes back to the foreground: at the top of `TodayScreen` add
+```kotlin
+val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+DisposableEffect(owner) {
+    val obs = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) vm.refresh() }
+    owner.lifecycle.addObserver(obs); onDispose { owner.lifecycle.removeObserver(obs) }
+}
+```
+(Add `androidx.lifecycle:lifecycle-runtime-compose:2.11.0` to the catalog as `lifecycle-runtime-compose` and to dependencies.)
 
 - [ ] **Step 6: Wire in MainActivity (temporary, replaced by NavDisplay in Task 7)**
 
@@ -2230,7 +2245,7 @@ Visual truth: `design/screenshots/04-travel.png`, prototype pages `travel` and `
 - Consumes: `TravelRepository`, `LessonRepository`, `Flow<Settings>`, `TodayPlanner`, `TravelPlanner`, `WalkTime`.
 - Produces:
   ```kotlin
-  data class TravelUi(val loading: Boolean, val advice: TravelAdvice?, val minutesUntilLeave: Int?, val error: String?, val title: String)
+  data class TravelUi(val loading: Boolean, val advice: TravelAdvice?, val minutesUntilLeave: Int?, val error: String?, val title: String, val updatedAt: Long?)
   class TravelViewModel(travel: TravelRepository, lessons: LessonRepository, settingsFlow: Flow<Settings>,
                         location: FusedLocationProviderClient?, clock: () -> Long = System::currentTimeMillis) : ViewModel() {
       val ui: StateFlow<TravelUi>; fun refresh() }
@@ -2313,7 +2328,7 @@ import nl.silkepilon.windesheim.domain.today.TodayPlanner
 import nl.silkepilon.windesheim.domain.travel.*
 import kotlin.coroutines.resume
 
-data class TravelUi(val loading: Boolean = true, val advice: TravelAdvice? = null, val minutesUntilLeave: Int? = null, val error: String? = null, val title: String = "Reis")
+data class TravelUi(val loading: Boolean = true, val advice: TravelAdvice? = null, val minutesUntilLeave: Int? = null, val error: String? = null, val title: String = "Reis", val updatedAt: Long? = null)
 
 class TravelViewModel(
     private val travel: TravelRepository,
@@ -2333,7 +2348,7 @@ class TravelViewModel(
         val now = clock()
         val today = TodayPlanner.plan(lessons.lessons.value, now)
         val first = today.first; val last = today.last
-        if (first == null || last == null) { _ui.value = TravelUi(false, null, null, "Geen lessen vandaag", "Reis"); return@launch }
+        if (first == null || last == null) { _ui.value = TravelUi(false, null, null, "Geen lessen vandaag", "Reis", now); return@launch }
         _ui.value = _ui.value.copy(loading = true)
         val toSchool = now < first.start - 30 * 60_000L
         val result = if (toSchool) {
@@ -2345,7 +2360,7 @@ class TravelViewModel(
                 .map { TravelPlanner.toHome(last.end, s.campusWalkMinutes, it, now) }
         }
         _ui.value = result.fold(
-            onSuccess = { a -> TravelUi(false, a, ((a.leaveAt - now) / 60_000L).toInt().coerceAtLeast(0), null, if (toSchool) "Naar school" else "Naar huis") },
+            onSuccess = { a -> TravelUi(false, a, ((a.leaveAt - now) / 60_000L).toInt().coerceAtLeast(0), null, if (toSchool) "Naar school" else "Naar huis", updatedAt = now) },
             onFailure = { e -> _ui.value.copy(loading = false, error = "Reisadvies niet beschikbaar", title = if (toSchool) "Naar school" else "Naar huis") },
         )
     }
@@ -2455,11 +2470,9 @@ fun TravelScreen(vm: TravelViewModel, onTrain: (Int) -> Unit) {
     val ui by vm.ui.collectAsState()
     val state = rememberTransformingLazyColumnState()
     val spec = rememberTransformationSpec()
-    ScreenScaffold(
-        scrollState = state,
-        edgeButton = { EdgeButton(onClick = { vm.refresh() }, buttonSize = EdgeButtonSize.Medium, colors = ButtonDefaults.filledTonalButtonColors()) {
-            Icon(Icons.Filled.Refresh, null, Modifier.size(ButtonDefaults.IconSize)); Spacer(Modifier.width(6.dp)); Text("Vernieuwen") } },
-    ) { padding ->
+    // No refresh EdgeButton: advice refreshes on open and every 60 s while visible (Wear M3 has no pull-to-refresh).
+    LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(60_000); vm.refresh() } }
+    ScreenScaffold(scrollState = state) { padding ->
         TransformingLazyColumn(state = state, contentPadding = padding, modifier = Modifier.fillMaxSize()) {
             item { ScreenTitle(ui.title, Modifier.transformedHeight(this, spec).minimumVerticalContentPadding(ListHeaderDefaults.minimumTopListContentPadding)) }
             val a = ui.advice
@@ -2484,6 +2497,11 @@ fun TravelScreen(vm: TravelViewModel, onTrain: (Int) -> Unit) {
                         if (i == 1) ListHeader(transformation = SurfaceTransformation(spec), modifier = Modifier.transformedHeight(this, spec)) { Text("Later") }
                         TripCard(a.trips[i], highlighted = i == 0, SurfaceTransformation(spec),
                             Modifier.transformedHeight(this, spec).minimumVerticalContentPadding(CardDefaults.minimumVerticalListContentPadding)) { onTrain(i) }
+                    }
+                    item {
+                        TextButton(onClick = { vm.refresh() }, modifier = Modifier.fillMaxWidth().transformedHeight(this, spec)) {
+                            Text("Bijgewerkt ${ui.updatedAt?.toHm() ?: "—"} · automatisch elke minuut", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
             }
@@ -2957,7 +2975,7 @@ and add `RELEASE_STORE=/home/silke/windesheim-release.jks`, `RELEASE_STORE_PW=`,
 | 2.4 first/last lesson logic, margin, alternatives, countdown, notification | 9, 10, 12 |
 | 3.1 Today (hero card, pills, list, Naar huis card, chips, EdgeButton) | 6 |
 | 3.2 Lesson detail incl. building/floor | 8 |
-| 3.3 / 3.4 Travel + train detail | 10 |
+| 3.3 / 3.4 Travel + train detail (auto-refresh, no refresh EdgeButton) | 10 |
 | 3.5 Week vertical with separators | 8 (+10 travel rows) |
 | 3.6 Settings | 11 |
 | 3.7 Link via RemoteInput / phone dialog | 11 (phone = UI-only, companion is phase 2) |

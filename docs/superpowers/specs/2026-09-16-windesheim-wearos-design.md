@@ -55,7 +55,7 @@ Melding (optioneel, aan/uit in Instellingen): 10 min voor het moment dat je moet
 
 1. **Vandaag (home)** – opgebouwd volgens het Pixel Weather / Fitbit-patroon op Wear OS 6: TimeText, schermtitel (datum, titleLarge 600), daarna één **grote gevulde hero-kaart** (primaryContainer, zachte radiale gradient, radius 34 dp) met label "Volgende les over", vet cijfer 64 sp (wght 700) + kleine voortgangsboog met loop-icoon, en de lesnaam/tijd eronder. Onder de kaart twee pillen: lokaal (tertiaryContainer) en docent (secondaryContainer). Daarna in dezelfde `TransformingLazyColumn`: `ListHeader` "Vandaag", leskaarten (verleden gedimd, huidige in primaryContainer met voortgangsbalk), reiskaart "Naar huis" (tertiaryContainer), chips Week / Instellingen. EdgeButton "Reis plannen" via `ScreenScaffold`: fade/scale in zodra de lijst bij het einde komt. Geen aparte scroll-hint; de peekende ListHeader onderaan is de hint.
 2. **Les detail** – lokaal groot (displayLarge), tijd, naam, docent, klas, onderwijseenheid, gebouw/verdieping (afgeleid uit lokaalcode: `T4.03` → gebouw T, 4e verdieping).
-3. **Reis** – titel "Naar huis", hero-kaart (Vertrek over / 12 min / boog met trein-icoon / loop-, trein- en thuistijd), loop-leg, trein-leg (IC/SPR badge, vertraging in error-kleur, spoor), bus-alternatief, latere opties, EdgeButton Vernieuwen.
+3. **Reis** – titel "Naar huis", hero-kaart (Vertrek over / 12 min / boog met trein-icoon / loop-, trein- en thuistijd), loop-leg, trein-leg (IC/SPR badge, vertraging in error-kleur, spoor), bus-alternatief, latere opties. **Geen refresh-knop**: advies ververst automatisch bij openen/terugkeren en elke 60 s zolang het scherm open is; onderaan een tikbare regel "Bijgewerkt 16:20". (Wear Compose M3 heeft geen pull-to-refresh; Pixel Weather gebruikt een knop onderaan, wij kiezen auto-refresh.)
 4. **Trein detail** – actuele vertrektijd, vertraging, spoor groot (numeralExtraLarge), richting, aankomst thuis, advies "nu vertrekken?".
 5. **Week** – verticale `TransformingLazyColumn` ma–vr. Per dag een `ListSubHeader`-achtige separator (dot + dagnaam + lijn + datum/aantal; vandaag in primary), reisregel in tertiary boven en onder de lessen, compacte leskaarten, "Geen lessen" bij vrije dag.
 6. **Instellingen** – Rooster koppelen, thuisstation, schoolstation + looptijd, vertrekmelding (switch), dynamische kleur (switch).
@@ -94,7 +94,7 @@ phone/ (fase 2)  ShareReceiverActivity → DataLayer "icalKey"
 
 ## 6. Foutafhandeling
 
-- iCal onbereikbaar → toon cache met label "bijgewerkt 3 u geleden"; bij lege cache: koppelscherm.
+- iCal onbereikbaar → toon cache met label "Bijgewerkt 3 u geleden" onderaan Vandaag; bij lege cache: koppelscherm. Vandaag ververst automatisch bij openen (cache ouder dan 30 min) en heeft ook geen refresh-knop.
 - Ongeldige key (HTTP 4xx of 0 events) → foutdialog "Sleutel niet herkend", terug naar invoer.
 - NS API fout/limiet → reiskaart toont "Reisadvies niet beschikbaar" + Vernieuwen; countdown blijft op basis van laatste bekende advies.
 - Geen GPS-fix → gebruik thuisstation-looptijd uit instellingen.

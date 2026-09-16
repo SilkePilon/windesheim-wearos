@@ -245,3 +245,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .travel-row { display: flex; align-items: center; gap: 8px; padding: 4px 14px; color: var(--tertiary); }
 .travel-row .msr { font-size: 16px; vertical-align: -3px; }
 .card.compact { min-height: 54px; padding: 10px 14px; border-radius: 22px; }
+
+/* ---------- Updated-at footer (auto refresh; no refresh EdgeButton) ---------- */
+.updated-row { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 0 4px; width: 100%; }
+.updated-row .msr { font-size: 14px; color: var(--on-surface-variant); transition: transform .6s var(--emph); }
+.updated-row.pressed .msr { transform: rotate(360deg); }

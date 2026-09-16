@@ -43,7 +43,7 @@
       setTimeout(() => show(t.dataset.open), 120);
     } else if ('back' in t.dataset) setTimeout(goBack, 100);
     else if ('toggle' in t.dataset) t.querySelector('.sw').classList.toggle('on');
-    else if ('refresh' in t.dataset) { const c = document.getElementById('travelCountdown'); c.firstChild.textContent = String(10 + Math.floor(Math.random() * 5)); }
+    else if ('refresh' in t.dataset) { const c = document.getElementById('travelCountdown'); c.firstChild.textContent = String(10 + Math.floor(Math.random() * 5)); document.getElementById('updatedAt').textContent = 'Bijgewerkt ' + new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }) + ' · automatisch elke minuut'; }
     else if ('validate' in t.dataset) { show('done'); setTimeout(goHome, 1800); }
   });
   function press(el) { el.classList.add('pressed'); setTimeout(() => el.classList.remove('pressed'), 220); }
