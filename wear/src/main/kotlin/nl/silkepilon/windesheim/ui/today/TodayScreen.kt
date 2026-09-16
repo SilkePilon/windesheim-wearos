@@ -18,11 +18,25 @@ import androidx.wear.compose.material3.*
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import nl.silkepilon.windesheim.domain.model.Lesson
+import nl.silkepilon.windesheim.domain.today.TodayState
 import nl.silkepilon.windesheim.ui.components.*
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 private val dayFmt = DateTimeFormatter.ofPattern("EEEE d MMM", Locale("nl"))
+
+private data class HeroContent(val label: String, val value: String, val unit: String, val footer: String, val progress: Float?)
+
+private fun heroContent(s: TodayState, now: Long): HeroContent {
+    val cur = s.current
+    val nxt = s.next
+    return when {
+        cur != null && nxt != null -> HeroContent("Volgende les over", "${s.minutesToNext}", "min", "${nxt.name} · ${nxt.start.toHm()} – ${nxt.end.toHm()}", s.currentProgress)
+        cur != null -> HeroContent("Les bezig", "${((cur.end - now) / 60_000).toInt()}", "min", "${cur.name} tot ${cur.end.toHm()}", s.currentProgress)
+        nxt != null -> HeroContent("Volgende les over", "${s.minutesToNext}", "min", "${nxt.name} · ${nxt.start.toHm()} – ${nxt.end.toHm()}", null)
+        else -> HeroContent("Klaar voor vandaag", "${s.lessons.size}", "", "lessen gehad", 1f)
+    }
+}
 
 @Composable
 fun TodayScreen(vm: TodayViewModel, onLesson: (Lesson) -> Unit, onTravel: () -> Unit, onWeek: () -> Unit, onSettings: () -> Unit) {
@@ -72,15 +86,10 @@ fun TodayScreen(vm: TodayViewModel, onLesson: (Lesson) -> Unit, onTravel: () -> 
                     item {
                         val cur = s.current
                         val nxt = s.next
-                        val (label, value, footer, progress) = when {
-                            cur != null && nxt != null -> listOf("Volgende les over", "${s.minutesToNext}", "${nxt.name} · ${nxt.start.toHm()} – ${nxt.end.toHm()}", s.currentProgress)
-                            cur != null -> listOf("Les bezig", "${((cur.end - System.currentTimeMillis()) / 60_000).toInt()}", "${cur.name} tot ${cur.end.toHm()}", s.currentProgress)
-                            nxt != null -> listOf("Volgende les over", "${s.minutesToNext}", "${nxt.name} · ${nxt.start.toHm()} – ${nxt.end.toHm()}", null)
-                            else -> listOf("Klaar voor vandaag", "${s.lessons.size}", "lessen gehad", 1f)
-                        }
+                        val hero = heroContent(s, ui.now)
                         HeroCard(
-                            label as String, value as String, if (nxt != null || cur != null) "min" else "", footer as String,
-                            progress as Float?, Icons.Filled.DirectionsWalk,
+                            hero.label, hero.value, hero.unit, hero.footer,
+                            hero.progress, Icons.Filled.DirectionsWalk,
                             Modifier.transformedHeight(this, spec).minimumVerticalContentPadding(CardDefaults.minimumVerticalListContentPadding),
                             onClick = (nxt ?: cur)?.let { l -> { onLesson(l) } },
                         )
@@ -103,10 +112,9 @@ fun TodayScreen(vm: TodayViewModel, onLesson: (Lesson) -> Unit, onTravel: () -> 
                     }
                     items(s.lessons.size, key = { s.lessons[it].uid }) { i ->
                         val l = s.lessons[i]
-                        val now = System.currentTimeMillis()
                         val state = when {
-                            now >= l.end -> LessonCardState.Past
-                            now >= l.start -> LessonCardState.Current
+                            ui.now >= l.end -> LessonCardState.Past
+                            ui.now >= l.start -> LessonCardState.Current
                             else -> LessonCardState.Upcoming
                         }
                         LessonCard(
@@ -152,7 +160,11 @@ fun TodayScreen(vm: TodayViewModel, onLesson: (Lesson) -> Unit, onTravel: () -> 
                 ) { Text("Instellingen") }
             }
             if (!ui.needsKey) item {
-                TextButton(onClick = { vm.refresh(force = true) }, modifier = Modifier.fillMaxWidth().transformedHeight(this, spec)) {
+                TextButton(
+                    onClick = { vm.refresh(force = true) },
+                    modifier = Modifier.fillMaxWidth().transformedHeight(this, spec)
+                        .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding),
+                ) {
                     Text(
                         ui.updatedAt?.let { "Bijgewerkt ${it.toHm()}" } ?: "Nog niet bijgewerkt",
                         style = MaterialTheme.typography.labelSmall,

@@ -4,6 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.*
 import nl.silkepilon.windesheim.data.ical.LessonRepository
 import nl.silkepilon.windesheim.data.settings.Settings
@@ -28,16 +29,14 @@ class TodayViewModelTest {
 
     @Test fun `with key ui exposes today state`() = runTest {
         val vm = TodayViewModel(LessonRepository({ ics }, tmp.newFile()), MutableStateFlow(Settings(icalKey = "k")), clock = { now })
-        vm.refresh()
-        // LessonRepository.refresh() hops onto a real Dispatchers.IO thread to write the cache
-        // file, and TodayViewModel.refresh() is fire-and-forget (launched on viewModelScope), so
-        // the coroutine that updates `ui` finishes on a real background thread after this call
-        // returns. UnconfinedTestDispatcher only makes *virtual*-dispatcher work run inline; it
-        // can't make a real thread hop synchronous. Poll with a small real sleep for the async
-        // update instead of asserting immediately.
-        var tries = 0
-        while (vm.ui.value.state == null && tries++ < 200) Thread.sleep(5)
-        assertThat(vm.ui.value.state?.minutesToNext).isEqualTo(23)
-        assertThat(vm.ui.value.needsKey).isFalse()
+        vm.refresh().join()
+        // refresh()'s Job only covers the network/cache work (LessonRepository.refresh); the
+        // `ui` StateFlow is a sibling coroutine (combine().stateIn() on viewModelScope) that
+        // reacts to that work's result, so it can still be mid-propagation the instant the Job
+        // completes. Suspend on the flow itself (no sleep, no fixed poll interval) until it
+        // reflects the finished refresh.
+        val state = vm.ui.first { !it.loading }
+        assertThat(state.state?.minutesToNext).isEqualTo(23)
+        assertThat(state.needsKey).isFalse()
     }
 }
