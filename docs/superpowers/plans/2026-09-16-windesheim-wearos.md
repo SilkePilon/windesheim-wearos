@@ -12,7 +12,7 @@ Spec: `docs/superpowers/specs/2026-09-16-windesheim-wearos-design.md`. Prototype
 
 ## Global Constraints
 
-- `minSdk 33` (Wear OS 4+; dynamic colour needs Wear OS 6 / API 36 at runtime, falls back otherwise), `targetSdk 36`, `compileSdk 37` (Compose BOM 2026.09.00 requires API 37 + AGP ≥ 9.1). AGP 9 built-in Kotlin: no `org.jetbrains.kotlin.android` plugin; `kotlin { compilerOptions { jvmTarget } }` lives inside `android { }`.
+- `minSdk 33` (Wear OS 4+; dynamic colour needs Wear OS 6 / API 36 at runtime, falls back otherwise), `targetSdk 36`, `compileSdk 37` (Compose BOM 2026.09.00 requires API 37 + AGP ≥ 9.1). AGP 9 built-in Kotlin: no `org.jetbrains.kotlin.android` plugin; `kotlin { compilerOptions { jvmTarget } }` is a top-level block next to `android { }`.
 - Only `androidx.wear.compose.material3.*` components. **Do not** add Horologist, `compose-material` (2.5) or `ScalingLazyColumn` (use `TransformingLazyColumn`).
 - Exactly one `AppScaffold` (in `MainActivity`), one `ScreenScaffold` per screen; every screen passes `contentPadding` from `ScreenScaffold` into its `TransformingLazyColumn`; every list item uses `Modifier.transformedHeight(this, spec)` + `SurfaceTransformation(spec)` + `minimumVerticalContentPadding(...)`.
 - Theme: `dynamicColorScheme(context) ?: WindesheimColorScheme` (seed hue 265); `motionScheme = MotionScheme.expressive()`.
@@ -251,9 +251,10 @@ android {
     }
     buildFeatures { compose = true; buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
-    kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
     testOptions { unitTests.isIncludeAndroidResources = false }
 }
+
+kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 
 dependencies {
     implementation(platform(libs.compose.bom))
