@@ -85,17 +85,17 @@
       const d = dy / R;                                          // 0 centre .. 1 edge
       const edge = Math.max(0, (d - 0.5) / 0.5);
       const ease = edge * edge * (3 - 2 * edge);                 // smoothstep
-      const isHero = el.classList.contains('hero-full');
-      const sy = 1 - ease * (isHero ? 0.55 : 0.32);
+      const sy = 1 - ease * 0.32;
       const chord = 2 * Math.sqrt(Math.max(0, R * R - dy * dy)) - 24;
       const sx = Math.min(sy, Math.max(0.55, chord / fullW));
-      el.style.transform = isHero ? `scale(${sy})` : `scale(${sx}, ${sy})`;
+      el.style.transform = `scale(${sx}, ${sy})`;
       el.style.opacity = String(1 - ease * 0.85);
     });
-    if (page.dataset.page === 'home') {
-      const t = list.scrollTop;
-      document.getElementById('scrollHint').style.opacity = t < 20 ? '1' : '0';
-      document.getElementById('homeEdge').classList.toggle('hidden', t < R * 0.9);
+    /* EdgeButton (ScreenScaffold): fades/scales in as the list nears its end */
+    const eb = page.querySelector('.edge-button');
+    if (eb) {
+      const remaining = list.scrollHeight - list.clientHeight - list.scrollTop;
+      eb.classList.toggle('hidden', list.scrollHeight > list.clientHeight + 4 && remaining > 140);
     }
   }
   const TRACK = 200 * Math.PI * (Math.asin(54 / 200) * 2) / Math.PI; // approx arc length, fine for demo
@@ -123,8 +123,8 @@
   /* ---------- Hero ring ---------- */
   function animateRing() {
     const ring = document.getElementById('ringFg');
-    ring.style.strokeDashoffset = '340';
-    requestAnimationFrame(() => requestAnimationFrame(() => { ring.style.strokeDashoffset = String(340 * (1 - 0.62)); }));
+    ring.style.strokeDashoffset = '163';
+    requestAnimationFrame(() => requestAnimationFrame(() => { ring.style.strokeDashoffset = String(163 * (1 - 0.62)); }));
   }
 
   /* ---------- RemoteInput mock ---------- */

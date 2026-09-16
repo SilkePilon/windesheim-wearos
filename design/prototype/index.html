@@ -38,17 +38,19 @@
         <!-- ===== Screen: Vandaag (home) ===== -->
         <div class="page active" data-page="home">
           <div class="tlc" data-tlc>
-            <div class="tlc-item hero-full" id="heroFull">
-              <div class="title-arc">Woensdag 23 sep</div>
-              <div class="hero-ring" id="heroRing">
-                <svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="54"/><circle class="ring-fg" id="ringFg" cx="60" cy="60" r="54"/></svg>
-                <div class="hero-text">
-                  <div class="label-medium dim">volgende les over</div>
-                  <div class="numeral-hero" id="heroCountdown">23<span class="unit">min</span></div>
-                  <div class="label-medium hero-sub"><span class="msr">meeting_room</span>T3.06 · Leerteam</div>
-                </div>
+            <div class="tlc-spacer-top"></div>
+            <div class="tlc-item screen-title"><div class="title-large">Woensdag 23 sep</div></div>
+            <div class="tlc-item hero-card">
+              <div class="label-medium on-hero-dim">Volgende les over</div>
+              <div class="hero-row">
+                <div class="numeral-hero" id="heroCountdown">23<span class="unit">min</span></div>
+                <div class="hero-arc"><svg viewBox="0 0 64 64"><circle class="arc-bg" cx="32" cy="32" r="26"/><circle class="arc-fg" id="ringFg" cx="32" cy="32" r="26"/></svg><span class="msr">directions_walk</span></div>
               </div>
-              <div class="scroll-hint" id="scrollHint"><span class="msr">keyboard_arrow_down</span></div>
+              <div class="label-medium on-hero-dim">Leerteam · 14:30 – 15:30</div>
+            </div>
+            <div class="tlc-item pill-row">
+              <div class="pill pill-tertiary"><span class="msr">meeting_room</span><span class="title-medium">T3.06</span></div>
+              <div class="pill pill-secondary"><span class="msr">person</span><span class="label-large">MF Reuvers</span></div>
             </div>
 
             <div class="tlc-item list-header"><span class="title-small">Vandaag</span><span class="label-small dim">4 lessen · 08:30–16:30</span></div>
@@ -103,7 +105,7 @@
             <button class="tlc-item chip" data-open="settings"><span class="msr">settings</span><span class="label-large">Instellingen</span></button>
             <div class="tlc-spacer-bottom"></div>
           </div>
-          <button class="edge-button hidden" id="homeEdge" data-open="travel"><span class="msr">directions_walk</span>Reis plannen</button>
+          <button class="edge-button" id="homeEdge" data-open="travel"><span class="msr">directions_walk</span>Reis plannen</button>
         </div>
 
         <!-- ===== Screen: Les detail ===== -->
@@ -128,10 +130,14 @@
         <div class="page" data-page="travel">
           <div class="tlc" data-tlc>
             <div class="tlc-spacer-top"></div>
-            <div class="tlc-item center">
-              <div class="label-medium dim">Naar huis · vertrek over</div>
-              <div class="numeral-extra-large" id="travelCountdown">12<span class="unit">min</span></div>
-              <div class="label-medium dim">laatste les eindigt 16:30</div>
+            <div class="tlc-item screen-title"><div class="title-large">Naar huis</div></div>
+            <div class="tlc-item hero-card">
+              <div class="label-medium on-hero-dim">Vertrek over</div>
+              <div class="hero-row">
+                <div class="numeral-hero" id="travelCountdown">12<span class="unit">min</span></div>
+                <div class="hero-arc"><svg viewBox="0 0 64 64"><circle class="arc-bg" cx="32" cy="32" r="26"/><circle class="arc-fg arc-static" cx="32" cy="32" r="26"/></svg><span class="msr">train</span></div>
+              </div>
+              <div class="label-medium on-hero-dim">Loop 16:32 · trein 16:41 · thuis 17:38</div>
             </div>
 
             <div class="tlc-item list-header"><span class="title-small">Route</span></div>
@@ -306,7 +312,7 @@
 
     <h2>Materiaal 3 Expressive · toegepast</h2>
     <ul class="notes">
-      <li><b>Full-screen hero</b> als eerste item, met scroll-hint (zoals Fitbit/Weer op Wear OS 6).</li>
+      <li><b>Hero-kaart</b> (patroon uit Pixel Weather / Fitbit op Wear OS 6): titel, één grote gevulde pil met vet cijfer + kleine boog, twee pillen eronder.</li>
       <li><b>TimeText</b> gebogen bovenin (arcMedium, Roboto Flex).</li>
       <li><b>TransformingLazyColumn</b>: items krimpen naar de cirkelbreedte (chord-fit) en vervagen langs de rand.</li>
       <li><b>ScrollIndicator</b> rechts, volgt de kromming.</li>

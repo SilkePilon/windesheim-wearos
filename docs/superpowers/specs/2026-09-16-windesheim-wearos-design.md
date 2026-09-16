@@ -53,9 +53,9 @@ Melding (optioneel, aan/uit in Instellingen): 10 min voor het moment dat je moet
 
 ## 3. Schermen (zie prototype)
 
-1. **Vandaag (home)** – eerste item is een **schermvullende hero**: gebogen TimeText, datum, grote ring (236 dp) met countdown naar volgende les (of "les bezig" met voortgang), lokaal + lesnaam eronder, springende chevron onderin als scroll-hint. Daarna in dezelfde `TransformingLazyColumn`: lijst lessen (verleden gedimd, huidige in primaryContainer, laatste les gemarkeerd), reiskaart "Naar huis", chips Week / Instellingen. EdgeButton "Reis plannen" verschijnt pas zodra de hero uit beeld is.
+1. **Vandaag (home)** – opgebouwd volgens het Pixel Weather / Fitbit-patroon op Wear OS 6: TimeText, schermtitel (datum, titleLarge 600), daarna één **grote gevulde hero-kaart** (primaryContainer, zachte radiale gradient, radius 34 dp) met label "Volgende les over", vet cijfer 64 sp (wght 700) + kleine voortgangsboog met loop-icoon, en de lesnaam/tijd eronder. Onder de kaart twee pillen: lokaal (tertiaryContainer) en docent (secondaryContainer). Daarna in dezelfde `TransformingLazyColumn`: `ListHeader` "Vandaag", leskaarten (verleden gedimd, huidige in primaryContainer met voortgangsbalk), reiskaart "Naar huis" (tertiaryContainer), chips Week / Instellingen. EdgeButton "Reis plannen" via `ScreenScaffold`: fade/scale in zodra de lijst bij het einde komt. Geen aparte scroll-hint; de peekende ListHeader onderaan is de hint.
 2. **Les detail** – lokaal groot (displayLarge), tijd, naam, docent, klas, onderwijseenheid, gebouw/verdieping (afgeleid uit lokaalcode: `T4.03` → gebouw T, 4e verdieping).
-3. **Reis** – countdown, loop-leg, trein-leg (IC/SPR badge, vertraging in error-kleur, spoor), bus-alternatief, latere opties, EdgeButton Vernieuwen.
+3. **Reis** – titel "Naar huis", hero-kaart (Vertrek over / 12 min / boog met trein-icoon / loop-, trein- en thuistijd), loop-leg, trein-leg (IC/SPR badge, vertraging in error-kleur, spoor), bus-alternatief, latere opties, EdgeButton Vernieuwen.
 4. **Trein detail** – actuele vertrektijd, vertraging, spoor groot (numeralExtraLarge), richting, aankomst thuis, advies "nu vertrekken?".
 5. **Week** – verticale `TransformingLazyColumn` ma–vr. Per dag een `ListSubHeader`-achtige separator (dot + dagnaam + lijn + datum/aantal; vandaag in primary), reisregel in tertiary boven en onder de lessen, compacte leskaarten, "Geen lessen" bij vrije dag.
 6. **Instellingen** – Rooster koppelen, thuisstation, schoolstation + looptijd, vertrekmelding (switch), dynamische kleur (switch).
@@ -70,7 +70,7 @@ Terug = swipe-to-dismiss (systeem) of EdgeButton "Terug".
 
 - **Thema**: `MaterialTheme(colorScheme = dynamicColorScheme(context) ?: brandScheme, motionScheme = MotionScheme.expressive())`. Brand-fallback: seed-hue 265 (Windesheim-blauw is te fel; paars-blauw leest beter op zwart).
 - **Kleurrollen**: primary = EdgeButton/ring/actieve items; primaryContainer = huidige les en gekozen trein; tertiary(Container) = reis/bus-acties; error = vertraging; surfaceContainer(Low/High) = kaarten; achtergrond zwart.
-- **Typografie**: Roboto Flex. `arcMedium` TimeText, `displayLarge` lokaal, `numeralExtraLarge` spoor/countdown (tabular), `titleMedium` lesnaam, `labelMedium` meta, `bodyLarge` detailwaarden.
+- **Typografie**: Roboto Flex (Google-apps gebruiken Google Sans Flex; zelfde vette, brede numerals). `arcMedium` TimeText, `displayLarge` lokaal, `numeralExtraLarge` countdown/spoor (tabular, wght 700), `titleLarge` schermtitel (600), `titleMedium` lesnaam (600), `labelMedium` meta, `bodyLarge` detailwaarden.
 - **Componenten**: `AppScaffold` + `ScreenScaffold` (TimeText + ScrollIndicator automatisch), `TransformingLazyColumn` voor alle lijsten, `EdgeButton` (Large) voor de hoofdactie, `Card`/`TitleCard`, `SwitchButton`, `ListHeader`, `CircularProgressIndicator` voor de ring, `ConfirmationDialog`, `OpenOnPhoneDialog`.
 - **Motion**: shape-morphing op druk (hoekradius 26→14 dp), items schalen/vervagen langs de schermrand én krimpen horizontaal naar de koorde-breedte van de cirkel (`TransformingLazyColumn` + custom `TransformationSpec`), zodat kaarten zichtbaar in de ronde rand passen, ring vult met emphasized easing, pagina's schuiven met fade + scale, pop-animatie op bevestiging.
 - **Rond scherm**: content 30 dp zijmarge, bovenste 82 px vrij voor TimeText, onderste item eindigt boven de EdgeButton.
@@ -105,11 +105,19 @@ phone/ (fase 2)  ShareReceiverActivity → DataLayer "icalKey"
 - UI: Compose screenshot-tests per scherm op 384 px en 456 px (41/45 mm).
 - Handmatig: Pixel Watch 4 emulator (Wear OS 6, API 36) + fysiek toestel voor dynamische kleur en RemoteInput.
 
-## 8. Buiten scope (nu)
+## 8. Referenties (onderzoek 16 sep 2026)
+
+- Pixel Weather voor Wear OS (9to5google, sep 2025): titel + één grote gevulde pil met vet cijfer, gradient-blob in de kaart, tile met 1 grote + 2 kleine pillen in verschillende containerkleuren.
+- Fitbit-tiles (Android Police, aug 2025): icoon + titel bovenin, één kaart, kleine cirkelboog naast getal, EdgeButton onderin.
+- Google "Design for Wear OS" landing (dac/wear): 3-slot layout (titel / content / EdgeButton), vette numerals, stacked kaarten.
+- `yschimke/wear-m3-catalog`: M3 Wear Apps Design Kit als Compose-previews; kit-SVG's in `design/pages/` (cards, edge-hugging-buttons, progress-indicators, text).
+- `android/skills` → `wear/wear-compose-m3`: Google's eigen agent-skill met alle M3-samples (`TransformingLazyColumnNotificationsSample`, `ScrollAwaySample`, `EdgeButtonSample`, `DynamicColorSchemeSample`). Installeren bij implementatie: `npx skills add https://github.com/android/skills --skill wear-compose-m3`.
+
+## 9. Buiten scope (nu)
 
 Cijfers, roosterwijzigingen-push, meerdere kalenders, Tile/complication (fase 2), iOS.
 
-## 9. Open vragen voor Silke
+## 10. Open vragen voor Silke
 
 1. Thuisstation: Amersfoort Centraal is een aanname in het prototype. Welk station is het echt?
 2. Alleen NS-trein, of ook bus vanaf de campus (halte Campus, lijn 1)? Bus vereist deur-tot-deur-advies via lat/lng.

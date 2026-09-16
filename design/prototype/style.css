@@ -71,18 +71,18 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .watch-hint { color: #7c7c86; }
 
 /* ---------- Type scale (M3 Expressive Wear, approximated) ---------- */
-.display-large { font-size: 40px; line-height: 44px; font-weight: 500; font-variation-settings: "wdth" 100, "opsz" 40; letter-spacing: -.5px; }
-.title-large  { font-size: 20px; line-height: 24px; font-weight: 500; }
-.title-medium { font-size: 16px; line-height: 20px; font-weight: 500; }
+.display-large { font-size: 40px; line-height: 44px; font-weight: 700; font-variation-settings: "wdth" 100, "opsz" 40; letter-spacing: -.5px; }
+.title-large  { font-size: 20px; line-height: 24px; font-weight: 600; }
+.title-medium { font-size: 16px; line-height: 20px; font-weight: 600; }
 .title-small  { font-size: 14px; line-height: 18px; font-weight: 500; }
 .label-large  { font-size: 15px; line-height: 20px; font-weight: 500; }
 .label-medium { font-size: 12px; line-height: 16px; font-weight: 500; }
 .label-small  { font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: .2px; }
 .body-large   { font-size: 15px; line-height: 19px; font-weight: 400; }
 .body-small   { font-size: 12px; line-height: 15px; font-weight: 400; }
-.numeral-extra-large { font-size: 56px; line-height: 56px; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -1px; font-variation-settings: "wdth" 95; }
+.numeral-extra-large { font-size: 56px; line-height: 56px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -1px; font-variation-settings: "wdth" 95; }
 .numeral-large { font-size: 44px; line-height: 44px; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
-.numeral-small { font-size: 16px; line-height: 18px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.numeral-small { font-size: 16px; line-height: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .numeral-large .unit, .numeral-extra-large .unit { font-size: 16px; font-weight: 500; margin-left: 4px; letter-spacing: 0; color: var(--on-surface-variant); }
 .dim { color: var(--on-surface-variant); }
 .msr { font-family: "Material Symbols Rounded"; font-weight: normal; font-style: normal; font-size: 20px; line-height: 1; display: inline-block; vertical-align: -4px; font-variation-settings: "FILL" 1, "wght" 500, "opsz" 24; }
@@ -108,7 +108,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .tlc-spacer-top { height: 82px; }
 .tlc-spacer-bottom { height: 110px; }
 .tlc-item { display: block; width: 100%; margin: 0 auto 8px; transform-origin: center; will-change: transform, opacity; transition: border-radius .25s var(--spring); }
-.tlc-item.hero-full { height: var(--d); margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; padding-top: 6px; }
 .tlc-item.center { text-align: center; padding: 6px 0 4px; }
 .tlc-item.center > * { margin: 0 auto; }
 .list-header { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 14px 4px; }
@@ -210,14 +209,30 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .notes { margin: 0; padding-left: 18px; color: #b9b9c3; font-size: 13px; line-height: 1.5; }
 .notes b { color: #e8e8ec; }
 
-/* ---------- Full-screen hero ---------- */
-.numeral-hero { font-size: 72px; line-height: 72px; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -2px; font-variation-settings: "wdth" 95, "opsz" 72; color: var(--on-surface); }
-.numeral-hero .unit { font-size: 18px; margin-left: 4px; letter-spacing: 0; color: var(--on-surface-variant); font-weight: 500; }
-.hero-sub { margin-top: 6px; color: var(--primary); }
-.hero-sub .msr { font-size: 15px; vertical-align: -3px; margin-right: 3px; }
-.scroll-hint { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); color: var(--on-surface-variant); animation: bounce 1.6s var(--emph) infinite; transition: opacity .3s; }
-.scroll-hint .msr { font-size: 28px; }
-@keyframes bounce { 0%, 100% { transform: translate(-50%, 0) } 50% { transform: translate(-50%, 7px) } }
+/* ---------- Hero card (Pixel Weather / Fitbit pattern) ---------- */
+.screen-title { text-align: center; padding: 0 0 6px; }
+.screen-title .title-large { font-weight: 600; }
+.hero-card { position: relative; overflow: hidden; border-radius: 34px; padding: 16px 18px 16px; text-align: center;
+  background: var(--primary-container); color: var(--on-primary-container);
+  background-image: radial-gradient(120% 80% at 15% 110%, oklch(0.55 0.13 var(--h) / .9), transparent 60%), radial-gradient(90% 70% at 100% 0%, oklch(0.5 0.14 var(--h) / .8), transparent 55%);
+  transition: border-radius .3s var(--spring), transform .25s var(--spring); }
+.hero-card:active { border-radius: 22px; transform: scale(.97); }
+.on-hero-dim { color: var(--on-primary-container); opacity: .8; }
+.hero-row { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 2px 0 4px; }
+.numeral-hero { font-size: 64px; line-height: 64px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -2px; font-variation-settings: "wdth" 100, "opsz" 64, "wght" 700; }
+.numeral-hero .unit { font-size: 18px; margin-left: 4px; letter-spacing: 0; font-weight: 600; opacity: .85; }
+.hero-arc { position: relative; width: 56px; height: 56px; flex: none; }
+.hero-arc svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.hero-arc .msr { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; }
+.arc-bg { fill: none; stroke: rgba(0,0,0,.28); stroke-width: 7; }
+.arc-fg { fill: none; stroke: var(--primary); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 163; stroke-dashoffset: 163; transition: stroke-dashoffset 1.1s var(--emph); }
+.arc-static { stroke-dashoffset: 62; }
+.pill-row { display: flex; gap: 8px; }
+.pill { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; padding: 8px 10px; border-radius: 999px; }
+.pill .msr { font-size: 18px; }
+.pill-tertiary { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+.pill-secondary { background: var(--secondary-container); color: var(--on-secondary-container); }
+.pill .title-medium { font-weight: 700; }
 
 /* ---------- Week list: day separators ---------- */
 .day-sep { display: flex; align-items: center; gap: 8px; padding: 14px 10px 6px; position: relative; }
