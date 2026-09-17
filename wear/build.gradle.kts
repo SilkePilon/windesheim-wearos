@@ -11,6 +11,9 @@ val localProps = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }
 
+/** Reads from local.properties first, then the environment (used by GitHub Actions). */
+fun secret(name: String): String = localProps.getProperty(name) ?: System.getenv(name) ?: ""
+
 android {
     namespace = "nl.silkepilon.windesheim"
     compileSdk = 37
@@ -20,14 +23,27 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
-        buildConfigField("String", "NS_API_KEY", "\"${localProps.getProperty("NS_API_KEY", "")}\"")
+        buildConfigField("String", "NS_API_KEY", "\"${secret("NS_API_KEY")}\"")
+    }
+    signingConfigs {
+        // Optional release keystore. Provide RELEASE_STORE_FILE, RELEASE_STORE_PASSWORD,
+        // RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD via local.properties or environment variables.
+        // Without them the release build falls back to the debug keystore (fine for sideloading).
+        val storePath = secret("RELEASE_STORE_FILE")
+        if (storePath.isNotEmpty()) {
+            create("release") {
+                storeFile = file(storePath)
+                storePassword = secret("RELEASE_STORE_PASSWORD")
+                keyAlias = secret("RELEASE_KEY_ALIAS")
+                keyPassword = secret("RELEASE_KEY_PASSWORD")
+            }
+        }
     }
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            // TODO Task 13: replace with a real upload keystore before publishing.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
