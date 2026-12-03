@@ -62,16 +62,19 @@ sdk.dir=/path/to/Android/Sdk
 NS_API_KEY=<your NS Reisinformatie API key>
 EOF
 ./gradlew :wear:testDebugUnitTest      # unit tests
-./gradlew :wear:installRelease         # build + install on the connected watch
+./gradlew :wear:installRelease         # build + install on the connected watch (needs release signing, see below)
 ```
 
 - **NS API key**: register at <https://apiportal.ns.nl>, subscribe to the product
   *Reisinformatie API* and copy the subscription key. Without it the app works, but the travel
   screen shows "Reisadvies niet beschikbaar".
-- **Release signing** is optional. Set `RELEASE_STORE_FILE`, `RELEASE_STORE_PASSWORD`,
-  `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD` in `local.properties` (or as environment
-  variables) to sign with your own keystore; otherwise the debug keystore is used, which is fine
-  for sideloading.
+- **Release signing** is required for release builds. Set `RELEASE_STORE_FILE`,
+  `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD` in `local.properties`
+  (or as environment variables). Without them every release task (`assembleRelease`,
+  `installRelease`, `bundleRelease`) fails instead of silently signing with the debug key. To
+  test a release build locally without the keystore, opt in explicitly:
+  `./gradlew :wear:installRelease -PallowDebugSigningForRelease=true`. Never publish an APK built
+  that way: anyone has the debug key, so it cannot prove the APK came from you.
 - **Debug builds** are slow on a watch (no R8, Compose debug overhead). Always test performance
   with `installRelease`.
 - Developer shortcut (debug builds only): set the iCal key without typing on the watch:
@@ -102,8 +105,26 @@ repository secrets:
 | Secret | Required | Purpose |
 |---|---|---|
 | `NS_API_KEY` | yes, for travel advice | baked into the APK as `BuildConfig.NS_API_KEY` |
-| `RELEASE_KEYSTORE_BASE64` | no | `base64 -w0 release.jks`; without it the APK is debug-signed |
-| `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD` | with the keystore | keystore credentials |
+| `RELEASE_KEYSTORE_BASE64` | yes | `base64 -w0 release.jks`; the workflow fails without it |
+| `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD` | yes | keystore credentials |
+
+Check the key algorithm and size of the keystore with
+`keytool -list -v -keystore release.jks` (look at *Signature algorithm name* and *Subject Public
+Key Algorithm*). APK signing (v2/v3) only supports RSA, EC and DSA keys; Android has no
+post-quantum signing option yet.
+
+### The NS API key is public
+
+`NS_API_KEY` is compiled into the APK as `BuildConfig.NS_API_KEY`, so anyone who downloads the
+APK can extract it (for example with `apktool` or `strings`). Keep it out of the repository
+(`local.properties` is git-ignored; CI reads it from the `NS_API_KEY` secret) and treat it as
+public once a release is out. The options:
+
+- **Accept it.** NS Reisinformatie keys are free and rate-limited per key; the worst case is
+  someone using up your quota. Rotate the key at <https://apiportal.ns.nl> if that happens.
+- **Proxy it.** Put a small server-side proxy in front of `gateway.apiportal.ns.nl` (for example
+  on a homelab, behind an ingress) that adds the key, and point the app at the proxy. The key
+  then never ships in the APK, at the cost of running and securing that endpoint.
 
 The workflow can also be started manually (*Actions → Release APK → Run workflow*), which
 uploads the APK as a workflow artifact instead.

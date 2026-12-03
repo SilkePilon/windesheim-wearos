@@ -14,6 +14,24 @@ val localProps = Properties().apply {
 /** Reads from local.properties first, then the environment (used by GitHub Actions). */
 fun secret(name: String): String = localProps.getProperty(name) ?: System.getenv(name) ?: ""
 
+// Release signing. A release build must be signed with the real release keystore; it never
+// falls back to the debug key silently. For a local test of a release build without the
+// keystore, opt in explicitly with `-PallowDebugSigningForRelease=true` (debug-signed APK).
+val releaseSigningKeys = listOf(
+    "RELEASE_STORE_FILE", "RELEASE_STORE_PASSWORD", "RELEASE_KEY_ALIAS", "RELEASE_KEY_PASSWORD",
+)
+val missingReleaseSigningKeys = releaseSigningKeys.filter { secret(it).isEmpty() }
+val releaseStoreFile = secret("RELEASE_STORE_FILE").takeIf { it.isNotEmpty() }?.let { file(it) }
+val releaseSigningProblem: String? = when {
+    missingReleaseSigningKeys.isNotEmpty() ->
+        "not set: ${missingReleaseSigningKeys.joinToString()}"
+    releaseStoreFile?.isFile != true ->
+        "RELEASE_STORE_FILE does not point to an existing keystore file"
+    else -> null
+}
+val allowDebugSigningForRelease =
+    providers.gradleProperty("allowDebugSigningForRelease").orNull?.toBoolean() == true
+
 android {
     namespace = "nl.silkepilon.windesheim"
     compileSdk = 37
@@ -26,13 +44,12 @@ android {
         buildConfigField("String", "NS_API_KEY", "\"${secret("NS_API_KEY")}\"")
     }
     signingConfigs {
-        // Optional release keystore. Provide RELEASE_STORE_FILE, RELEASE_STORE_PASSWORD,
+        // Release keystore: provide RELEASE_STORE_FILE, RELEASE_STORE_PASSWORD,
         // RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD via local.properties or environment variables.
-        // Without them the release build falls back to the debug keystore (fine for sideloading).
-        val storePath = secret("RELEASE_STORE_FILE")
-        if (storePath.isNotEmpty()) {
+        // Without them every release task fails (see releaseSigningProblem above).
+        if (releaseSigningProblem == null) {
             create("release") {
-                storeFile = file(storePath)
+                storeFile = releaseStoreFile
                 storePassword = secret("RELEASE_STORE_PASSWORD")
                 keyAlias = secret("RELEASE_KEY_ALIAS")
                 keyPassword = secret("RELEASE_KEY_PASSWORD")
@@ -43,13 +60,38 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            signingConfig = when {
+                releaseSigningProblem == null -> signingConfigs.getByName("release")
+                allowDebugSigningForRelease -> signingConfigs.getByName("debug")
+                else -> null
+            }
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
     buildFeatures { compose = true; buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     testOptions { unitTests.isIncludeAndroidResources = false }
+}
+
+// Fail every release task (assemble, bundle, install) before it does any work when the release
+// keystore is missing, unless the debug-signing opt-in was given. Debug builds are unaffected.
+if (releaseSigningProblem != null) {
+    if (allowDebugSigningForRelease) {
+        logger.warn(
+            "WARNING: release builds are signed with the DEBUG key " +
+                "(-PallowDebugSigningForRelease=true). Never publish such an APK.",
+        )
+    } else {
+        val message = "Release signing is not configured ($releaseSigningProblem). " +
+            "Set RELEASE_STORE_FILE, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS and " +
+            "RELEASE_KEY_PASSWORD in local.properties or as environment variables, or pass " +
+            "-PallowDebugSigningForRelease=true to sign a local test build with the debug key."
+        tasks.configureEach {
+            if (name == "preReleaseBuild") {
+                doFirst { throw GradleException(message) }
+            }
+        }
+    }
 }
 
 kotlin {
