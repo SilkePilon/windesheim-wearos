@@ -63,6 +63,8 @@ jobs:
       - name: Rename APK
         run: |
           VERSION="${GITHUB_REF_NAME:-manual}"
+          # A manual run on a branch like feat/app: no slashes in a file name.
+          VERSION="${VERSION//\//-}"
           cp wear/build/outputs/apk/release/wear-release.apk "windesheim-wearos-${VERSION}.apk"
           echo "APK=windesheim-wearos-${VERSION}.apk" >> "$GITHUB_ENV"
 
